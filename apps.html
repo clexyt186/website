@@ -156,6 +156,11 @@ html[data-theme="C"] .apps-page .ap-btn.solid { box-shadow: var(--glow); }
 }
 .apps-page .pk-price small { font-size: .68rem; font-weight: 400; letter-spacing: .08em; color: var(--muted); }
 .apps-page .pk-price .from { font-size: .7rem; font-weight: 400; color: var(--muted); letter-spacing: .1em; margin-right: .3rem; }
+.apps-page .pk-price-2 { font-family: var(--font-m); font-size: 1rem; font-weight: 700; color: var(--accent); }
+.apps-page .pk-price-2 small { font-size: .68rem; font-weight: 400; color: var(--muted); }
+/* four business cards: 2 x 2 on desktop, 4 across on wide screens, never a lone orphan */
+@media (min-width: 700px) { .apps-page .pk-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1280px) { .apps-page .pk-grid-4 { grid-template-columns: repeat(4, 1fr); } }
 .apps-page .pk-desc { font-size: .88rem; color: rgba(255,255,255,.72); line-height: 1.6; margin: .9rem 0 1rem; }
 .apps-page .pk-notes {
   list-style: none; display: flex; flex-direction: column; gap: .45rem;
@@ -311,11 +316,12 @@ html[data-theme="C"] .apps-page .ap-btn.solid { box-shadow: var(--glow); }
     <h2 id="g-business">BUSINESS, FARMS &amp; LABS</h2>
     <p>From one sign-in sheet to a full operation.</p>
   </div>
-  <div class="pk-grid">
+  <div class="pk-grid pk-grid-4">
 
     <article class="pk-card">
       <h3>Sign-In System</h3>
-      <div class="pk-price">R6,500 <small>setup</small> + R300 <small>/month</small></div>
+      <div class="pk-price">R6,500 <small>setup</small></div>
+      <div class="pk-price-2">+ R300 <small>/month</small></div>
       <p class="pk-desc">PIN or RFID card sign-in/out, roles, Excel log and dashboard.</p>
       <ul class="pk-notes">
         <li>Door readers quoted at cost plus install</li>

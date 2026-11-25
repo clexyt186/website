@@ -56,6 +56,111 @@
     50%      { box-shadow: 0 0 10px rgba(var(--accent-rgb),.45), 0 0 20px rgba(var(--accent-rgb),.12); }
   }
 }
+
+/* ═══ PHOTOGRAPHY REFRESH (hero, gallery, effects) ═══ */
+/* Hero */
+.ph-hero {
+  position: relative; z-index: 2; overflow: hidden;
+  margin-top: var(--nav-h);
+  height: min(86svh, 820px); min-height: 460px;
+  display: flex; align-items: flex-end;
+  isolation: isolate;
+}
+.ph-hero-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 38%;
+  z-index: -2;
+}
+.ph-hero-shade {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to top, rgba(var(--ink-rgb),.96) 0%, rgba(var(--ink-rgb),.55) 32%, rgba(var(--ink-rgb),0) 62%),
+    linear-gradient(to right, rgba(var(--ink-rgb),.55) 0%, rgba(var(--ink-rgb),0) 45%);
+}
+/* sparks canvas: masked so the subject in the middle stays clean */
+.ph-hero .fx-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: -1; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 38% 55% at 55% 45%, transparent 55%, #000 100%);
+          mask-image: radial-gradient(ellipse 38% 55% at 55% 45%, transparent 55%, #000 100%);
+}
+.ph-hero-content {
+  position: relative; width: 100%; max-width: 1400px; margin: 0 auto;
+  padding: 0 2.5rem 3rem;
+}
+.ph-hero-tag {
+  font-family: var(--font-m); font-size: .68rem; letter-spacing: .2em;
+  color: var(--accent); margin-bottom: .9rem;
+  display: flex; align-items: center; gap: .8rem;
+}
+.ph-hero-tag::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+.ph-hero h1 {
+  font-size: clamp(2.6rem, 7vw, 5.6rem); font-weight: 800;
+  letter-spacing: -.045em; line-height: .95; color: #fff; margin-bottom: 1.2rem;
+  text-shadow: 0 2px 30px rgba(0,0,0,.45);
+}
+.ph-hero-facts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem;
+  margin-bottom: 1.6rem;
+}
+.ph-price { font-family: var(--font-m); font-size: .95rem; color: rgba(255,255,255,.85); }
+.ph-price strong { color: var(--accent); font-size: 1.35rem; }
+.ph-credit {
+  font-family: var(--font-m); font-size: .72rem; letter-spacing: .04em; line-height: 1.5;
+  color: rgba(255,255,255,.88); padding: .45rem .8rem;
+  border: 1px solid rgba(255,255,255,.22); border-radius: 3px;
+  background: rgba(var(--ink-rgb),.45); backdrop-filter: blur(6px);
+}
+.ph-hero-btn {
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .95rem 2.1rem; border-radius: 3px;
+  background: var(--accent); color: var(--ink); border: 1px solid var(--accent);
+  font-family: var(--font-m); font-size: .82rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  transition: background .2s, color .2s, box-shadow .2s;
+  box-shadow: 0 0 0 rgba(var(--accent-rgb),0);
+}
+.ph-hero-btn:hover { background: #fff; border-color: #fff; box-shadow: 0 0 28px rgba(var(--accent-rgb),.45); }
+html[data-theme="C"] .ph-hero-btn { box-shadow: var(--glow); }
+
+/* Gallery: bigger images, tight gaps, sits above the global starfield */
+.ph-gallery {
+  position: relative; z-index: 2; isolation: isolate;
+  max-width: 1400px; padding: 4rem 1.25rem 5rem;
+}
+.ph-gallery > * { position: relative; z-index: 1; }
+.ph-gallery .fx-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+.ph-gallery .masonry-grid { columns: 2; column-gap: 6px; }
+@media (min-width: 1500px) { .ph-gallery .masonry-grid { columns: 3; } }
+@media (max-width: 600px)  { .ph-gallery .masonry-grid { columns: 1; } }
+.ph-gallery .masonry-item { margin-bottom: 6px; cursor: zoom-in; }
+.ph-gallery .masonry-item img { filter: none; }
+.ph-gallery .masonry-item:hover img { transform: scale(1.025); filter: brightness(1.04); }
+.ph-gallery .masonry-item::after { border-color: var(--accent); }
+.ph-gallery h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.02em; }
+
+/* Stronger global starfield on this page (CSS only: starfield.js unchanged) */
+body[data-section="photo"] #starfield { filter: brightness(1.6) saturate(1.35); }
+
+@media (max-width: 768px) {
+  /* Phone: photo on top, text below it, so nothing sits on the subject */
+  .ph-hero { display: block; height: auto; min-height: 0; background: var(--ink); }
+  .ph-hero h1 { font-size: 10.5vw; }
+  .ph-hero-img { position: relative; display: block; height: 62svh; min-height: 340px; z-index: auto; object-position: 50% 30%; }
+  .ph-hero-shade { bottom: auto; height: 62svh; min-height: 340px; background: linear-gradient(to top, rgba(var(--ink-rgb),1) 0%, rgba(var(--ink-rgb),0) 35%); }
+  .ph-hero .fx-layer { -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 30%); mask-image: linear-gradient(to bottom, #000 0%, transparent 30%); }
+  .ph-hero-content { margin-top: -2.2rem; padding: 0 1.25rem 2rem; }
+  .ph-credit { font-size: .66rem; }
+  .ph-hero-btn { width: 100%; justify-content: center; }
+  body[data-section="photo"] #starfield { filter: brightness(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-section="photo"] #starfield { display: none; }
+  .masonry-item, .masonry-item.visible { opacity: 1; animation: none; }
+  .masonry-item img, .masonry-item:hover img { transition: none; transform: none; }
+}
 </style>
 </head>
 <body data-section="photo">
@@ -93,20 +198,38 @@
   <a href="games.html">Here for vibes? &#9678;</a>
 </div>
 
-<!-- Hero -->
-<div class="page-hero" style="position:relative;z-index:2;">
-  <!-- Mini robot -->
-  <div class="mini-robot" style="margin-bottom:1.5rem">
-    <div class="mini-rb-head">
-      <div class="mini-rb-tip"></div>
-      <div style="display:flex;gap:3px"><div class="mini-rb-eye"></div><div class="mini-rb-eye"></div></div>
+<!-- Hero: full-width photo, effects around it (photo-fx.js) -->
+<section class="ph-hero" aria-label="CLEXYT Studio photography">
+  <img class="ph-hero-img" src="images/web/IMG_6974.jpg" alt="Graduate holding up her cap beside a lake, photographed by CLEXYT Studio" fetchpriority="high" decoding="async">
+  <div class="ph-hero-shade"></div>
+  <div class="ph-hero-content">
+    <div class="ph-hero-tag">CLEXYT STUDIO / PHOTOGRAPHY &amp; VIDEO</div>
+    <h1>VISUAL<br>ARCHITECTURE.</h1>
+    <div class="ph-hero-facts">
+      <span class="ph-price">Shoots from <strong>R800</strong></span>
+      <span class="ph-credit">Photographer for the University of Pretoria, Faculty of Engineering</span>
     </div>
-    <span style="font-family:var(--font-m);font-size:.65rem;letter-spacing:.1em;color:var(--muted)">CLEXYT VISUAL ARTS</span>
+    <a href="booking.html" class="ph-hero-btn">Book a shoot</a>
   </div>
-  <div class="page-tag">Photography &amp; Videography</div>
-  <h1>VISUAL<br>ARCHITECTURE.</h1>
-  <p> Outdoor sessions, studio shoots, commercial video and event coverage — all fully edited and delivered fast.</p>
-</div>
+</section>
+
+<!-- Portfolio Gallery -->
+<section class="gallery-section ph-gallery" id="gallery">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem">
+    <div>
+      <h2 style="margin-bottom:.4rem">Portfolio</h2>
+  
+    </div>
+    <div style="font-family:var(--font-m);font-size:.65rem;letter-spacing:.1em;color:var(--muted)" id="galleryCount"></div>
+  </div>
+  <!-- Filter bar -->
+  <div class="gallery-filters" id="galleryFilters" style="display:none;gap:.6rem;margin-bottom:1.5rem;flex-wrap:wrap">
+    <button class="gf-btn active" data-filter="all">All</button>
+    <button class="gf-btn" data-filter="image">Photos</button>
+    <button class="gf-btn" data-filter="video">Video</button>
+  </div>
+  <div class="masonry-grid" id="galleryGrid"></div>
+</section>
 
 <!-- Services -->
 <section class="services-section" style="position:relative;z-index:2;">
@@ -195,24 +318,6 @@
     </div>
 
   </div>
-</section>
-
-<!-- Portfolio Gallery -->
-<section class="gallery-section" id="gallery" style="position:relative;">
-  <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem">
-    <div>
-      <h2 style="margin-bottom:.4rem">Portfolio</h2>
-  
-    </div>
-    <div style="font-family:var(--font-m);font-size:.65rem;letter-spacing:.1em;color:var(--muted)" id="galleryCount"></div>
-  </div>
-  <!-- Filter bar -->
-  <div class="gallery-filters" id="galleryFilters" style="display:none;gap:.6rem;margin-bottom:1.5rem;flex-wrap:wrap">
-    <button class="gf-btn active" data-filter="all">All</button>
-    <button class="gf-btn" data-filter="image">Photos</button>
-    <button class="gf-btn" data-filter="video">Video</button>
-  </div>
-  <div class="masonry-grid" id="galleryGrid"></div>
 </section>
 
 <!-- Lightbox -->
@@ -431,6 +536,7 @@
 
 <script src="starfield.js"></script>
 <script src="script.js"></script>
+<script src="photo-fx.js"></script>
 <script>
 // ==============================
 // CLEXYT — Cinematic Gallery
@@ -447,7 +553,7 @@ async function loadGallery() {
     if (!res.ok) throw new Error('No manifest');
     const manifest = await res.json();
 
-    manifest.images?.forEach(f => allItems.push({ src:'images/'+f, type:'image', name:f }));
+    manifest.images?.forEach(f => allItems.push({ src:'images/'+f, thumb:'images/web/'+f.replace(/\.[^.]+$/,'')+'.jpg', type:'image', name:f }));
     manifest.videos?.forEach(f => allItems.push({ src:'videos/'+f, type:'video', name:f }));
   } catch(e) {}
 
@@ -489,9 +595,10 @@ function renderGrid(items) {
 
     if (item.type === 'image') {
       div.innerHTML = `
-        <img src="${item.src}" alt="Portfolio ${i+1}" loading="lazy">
+        <img src="${item.thumb || item.src}" alt="CLEXYT Studio portfolio photo ${i+1}" loading="lazy" decoding="async" onerror="if(this.src.indexOf('/web/')>-1){this.onerror=null;this.src='${item.src}';}">
         <div class="masonry-overlay">
           <span class="masonry-overlay-label">View full size</span>
+          <span class="masonry-overlay-expand">&#x2922;</span>
         </div>`;
     } else {
       div.innerHTML = `
