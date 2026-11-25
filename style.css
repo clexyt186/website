@@ -315,6 +315,15 @@ nav.scrolled { background: rgba(var(--ink-rgb),0.95); }
 .choice-left .panel-price-hint strong { color: var(--panel-photo); }
 .choice-right .panel-price-hint strong { color: var(--panel-tech); }
 
+.panel-credit {
+  font-family: var(--font-m);
+  font-size: .68rem;
+  letter-spacing: .06em;
+  color: rgba(255,255,255,.62);
+  margin: -.9rem 0 1.4rem;
+}
+@media (max-width: 768px) { .panel-credit { display: none; } } /* same line sits in the proof strip below */
+
 .panel-cta {
   display: inline-flex;
   align-items: center;
