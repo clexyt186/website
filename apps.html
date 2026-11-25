@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="A">
+<head>
+  <!-- ARRIVAL COVER: runs before any paint, prevents flash -->
+  <script>
+  (function(){
+    try {
+      if (sessionStorage.getItem('clxArriving') !== '1') return;
+      sessionStorage.removeItem('clxArriving');
+      document.documentElement.style.background = '#060609';
+      var s = document.createElement('style');
+      s.id = 'clxCover';
+      s.textContent = 'body{opacity:0!important;transition:none!important}';
+      document.head.appendChild(s);
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          var el = document.getElementById('clxCover');
+          if (el) el.textContent = 'body{opacity:1;transition:opacity .55s ease}';
+        }, 80);
+      });
+    } catch(e){}
+  })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Apps &amp; Systems | CLEVITA</title>
+  <meta name="description" content="Offline phone apps that capture data and write it straight into your Excel master. One price, no per-user monthly fees. Pretoria, working anywhere.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%230a0a0f'/><circle cx='50' cy='50' r='20' fill='none' stroke='%2300f3ff' stroke-width='4'/><circle cx='50' cy='50' r='8' fill='%2300f3ff'/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme-dev.js"></script>   <!-- DEV ONLY: delete before push -->
+
+<!-- =========================================================
+     APPS PAGE: SCOPED STYLES ONLY (.apps-page)
+     Same visual language as consulting.html / examples.html.
+     ========================================================= -->
+<style>
+.nav-pinch-hint { display: none; }
+@media (max-width: 768px) {
+  .nav-pinch-hint {
+    display: inline-flex; align-items: center;
+    font-family: "Space Mono", monospace;
+    font-size: .45rem; letter-spacing: .12em;
+    color: rgba(var(--accent-rgb),.62);
+    background: rgba(var(--accent-rgb),.055);
+    border: 1px solid rgba(var(--accent-rgb),.22);
+    border-radius: 20px; padding: .18rem .55rem;
+    white-space: nowrap; margin: 0 auto;
+    animation: navPinchGlow 2.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes navPinchGlow {
+    0%,100% { box-shadow: 0 0 4px rgba(var(--accent-rgb),.15); }
+    50%     { box-shadow: 0 0 10px rgba(var(--accent-rgb),.45), 0 0 20px rgba(var(--accent-rgb),.12); }
+  }
+}
+
+.apps-page .page-backdrop {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(var(--ink-rgb),0.80) 0%, rgba(var(--ink-rgb),0.86) 100%);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.apps-page main { position: relative; z-index: 3; }
+
+/* hero */
+.apps-page .ap-hero {
+  max-width: 1100px; margin: 0 auto;
+  padding: calc(var(--nav-h) + 4rem) 2rem 2.5rem;
+}
+.apps-page .ap-tag {
+  font-family: var(--font-m); font-size: .68rem; letter-spacing: .2em;
+  color: var(--accent); margin-bottom: 1.1rem;
+  display: flex; align-items: center; gap: .8rem;
+}
+.apps-page .ap-tag::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+.apps-page .ap-hero h1 {
+  font-size: clamp(2.2rem, 5.4vw, 4.2rem); font-weight: 800;
+  letter-spacing: -.035em; line-height: 1.04; margin-bottom: 1.3rem;
+  color: #fff; max-width: 16ch;
+}
+.apps-page .ap-hero h1 em { font-style: normal; color: var(--accent); }
+.apps-page .ap-sub {
+  font-size: 1.05rem; color: rgba(255,255,255,.74);
+  max-width: 600px; line-height: 1.7;
+}
+.apps-page .ap-hero-cta { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 2rem; }
+.apps-page .ap-proof {
+  margin-top: 2rem; display: inline-flex; align-items: center; gap: .7rem;
+  font-family: var(--font-m); font-size: .74rem; letter-spacing: .03em;
+  color: rgba(255,255,255,.78); line-height: 1.5;
+  padding: .7rem 1rem; border: 1px solid rgba(var(--accent-rgb),.25);
+  border-radius: 4px; background: rgba(var(--accent-rgb),.04);
+}
+.apps-page .live-dot {
+  flex: none; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb),.8);
+  animation: apLive 2s ease-in-out infinite;
+}
+@keyframes apLive { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.apps-page .ap-proof a { color: var(--accent); white-space: nowrap; }
+
+/* buttons */
+.apps-page .ap-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  padding: .8rem 1.3rem; border-radius: 3px;
+  font-family: var(--font-m); font-size: .74rem; letter-spacing: .08em;
+  text-decoration: none; transition: background .2s, border-color .2s, color .2s;
+  border: 1px solid rgba(var(--accent-rgb),.45); color: var(--accent);
+}
+.apps-page .ap-btn:hover { background: rgba(var(--accent-rgb),.1); border-color: var(--accent); }
+.apps-page .ap-btn.solid { background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 700; }
+.apps-page .ap-btn.solid:hover { background: #fff; border-color: #fff; color: var(--ink); }
+.apps-page .ap-btn.ghost { border-color: var(--border); color: rgba(255,255,255,.78); }
+.apps-page .ap-btn.ghost:hover { border-color: rgba(255,255,255,.35); color: #fff; background: none; }
+html[data-theme="C"] .apps-page .ap-btn.solid { box-shadow: var(--glow); }
+
+/* packages */
+.apps-page .ap-section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem 0; }
+.apps-page .ap-group-head {
+  display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border); padding-bottom: .8rem; margin-bottom: 1.2rem;
+}
+.apps-page .ap-group-head h2 {
+  font-family: var(--font-m); font-size: .78rem; font-weight: 700;
+  letter-spacing: .2em; color: var(--accent);
+}
+.apps-page .ap-group-head p { font-size: .82rem; color: var(--muted); }
+.apps-page .pk-grid {
+  display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.apps-page .pk-card {
+  position: relative; display: flex; flex-direction: column;
+  padding: 1.8rem 1.6rem 1.6rem;
+  background: rgba(var(--card-rgb),.9);
+  border: 1px solid var(--border); border-radius: 8px;
+  transition: border-color .3s, transform .3s var(--ease);
+}
+.apps-page .pk-card:hover { border-color: rgba(var(--accent-rgb),.35); transform: translateY(-3px); }
+.apps-page .pk-card.recommended {
+  border-color: rgba(var(--accent-rgb),.6);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb),.25), 0 18px 50px -20px rgba(var(--accent-rgb),.35);
+}
+.apps-page .pk-badge {
+  position: absolute; top: -.7rem; left: 1.4rem;
+  font-family: var(--font-m); font-size: .62rem; font-weight: 700; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--ink); background: var(--accent);
+  padding: .3rem .65rem; border-radius: 3px;
+}
+.apps-page .pk-card h3 { font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; color: #fff; margin-bottom: .7rem; }
+.apps-page .pk-price {
+  font-family: var(--font-m); font-size: 1.55rem; font-weight: 700; color: var(--accent);
+  line-height: 1.2; margin-bottom: .2rem;
+}
+.apps-page .pk-price small { font-size: .68rem; font-weight: 400; letter-spacing: .08em; color: var(--muted); }
+.apps-page .pk-price .from { font-size: .7rem; font-weight: 400; color: var(--muted); letter-spacing: .1em; margin-right: .3rem; }
+.apps-page .pk-desc { font-size: .88rem; color: rgba(255,255,255,.72); line-height: 1.6; margin: .9rem 0 1rem; }
+.apps-page .pk-notes {
+  list-style: none; display: flex; flex-direction: column; gap: .45rem;
+  margin: 0 0 1.4rem; padding: 0;
+}
+.apps-page .pk-notes li {
+  font-family: var(--font-m); font-size: .7rem; color: rgba(255,255,255,.6);
+  line-height: 1.5; padding-left: 1rem; position: relative;
+}
+.apps-page .pk-notes li::before {
+  content: ''; position: absolute; left: 0; top: .5em;
+  width: 5px; height: 5px; border-radius: 50%; background: rgba(var(--accent-rgb),.7);
+}
+.apps-page .pk-cta { margin-top: auto; display: flex; flex-direction: column; gap: .5rem; }
+.apps-page .pk-cta .ap-btn { width: 100%; }
+
+.apps-page .ap-anchor {
+  max-width: 1100px; margin: 0 auto; padding: 1.6rem 2rem 0;
+  font-family: var(--font-m); font-size: .8rem; color: rgba(255,255,255,.62); letter-spacing: .02em;
+}
+.apps-page .ap-anchor strong { color: #fff; }
+
+/* works anywhere */
+.apps-page .wa-grid {
+  display: grid; gap: 1.5px; background: var(--border);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+}
+.apps-page .wa-item { background: rgba(var(--card-rgb),.92); padding: 1.3rem 1.3rem 1.4rem; }
+.apps-page .wa-item h3 { font-size: .98rem; font-weight: 700; color: #fff; margin-bottom: .35rem; }
+.apps-page .wa-item p { font-family: var(--font-m); font-size: .7rem; color: rgba(255,255,255,.6); line-height: 1.55; }
+
+/* closing CTA */
+.apps-page .ap-close {
+  max-width: 1100px; margin: 3.5rem auto 0; padding: 0 2rem 5rem;
+}
+.apps-page .ap-close-box {
+  border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 8px;
+  background: rgba(var(--card-rgb),.9); padding: 2.2rem 2rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
+}
+.apps-page .ap-close-box h2 { font-size: clamp(1.3rem, 2.6vw, 1.8rem); font-weight: 800; color: #fff; margin-bottom: .35rem; }
+.apps-page .ap-close-box p { font-size: .88rem; color: rgba(255,255,255,.65); }
+.apps-page .ap-close-box .ap-hero-cta { margin-top: 0; }
+
+@media (max-width: 768px) {
+  .apps-page .ap-hero { padding: calc(var(--nav-h) + 2.5rem) 1.25rem 1.5rem; }
+  .apps-page .ap-section, .apps-page .ap-anchor, .apps-page .ap-close { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .apps-page .ap-hero-cta .ap-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apps-page .live-dot { animation: none; }
+  .apps-page .pk-card, .apps-page .pk-card:hover { transition: none; transform: none; }
+}
+</style>
+</head>
+<body class="apps-page" data-section="tech">
+
+<div class="c-dot"></div>
+<div class="c-ring"></div>
+<canvas id="starfield" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;"></canvas>
+<div class="page-backdrop"></div>
+
+<nav id="nav">
+  <a href="index.html" class="nav-logo">CLEXYT<span class="nav-dot"></span></a>
+  <span class="nav-pinch-hint">pinch to zoom</span>
+  <div class="nav-links">
+    <a href="photography.html">Photography</a>
+    <a href="photography.html#gallery">Portfolio</a>
+    <a href="apps.html" class="nav-active" aria-current="page">Apps &amp; Systems</a>
+    <a href="consulting.html">Agri &amp; Research</a>
+    <a href="examples.html">Our Work</a>
+    <a href="contact.html">Contact</a>
+    <a href="booking.html" class="nav-cta">Book Now</a>
+  </div>
+  <button class="burger" id="burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mob-nav" id="mobNav">
+  <a href="index.html">Home</a>
+  <a href="photography.html">Photography</a>
+  <a href="photography.html#gallery">Portfolio</a>
+  <a href="apps.html">Apps &amp; Systems</a>
+  <a href="consulting.html">Agri &amp; Research</a>
+  <a href="examples.html">Our Work</a>
+  <a href="contact.html">Contact</a>
+  <a href="booking.html">Book Now</a>
+  <a href="games.html">Here for vibes? &#9678;</a>
+</div>
+
+<main>
+
+<!-- HERO -->
+<section class="ap-hero">
+  <div class="ap-tag">CLEVITA / APPS &amp; DATA SYSTEMS</div>
+  <h1>Your data, captured <em>right the first time.</em></h1>
+  <p class="ap-sub">Paper sheets get lost, retyped and mistyped. I build offline apps that capture data on a phone and write it straight into your Excel master, formulas intact. One price. Your data stays yours. No per-user monthly fees.</p>
+  <div class="ap-hero-cta">
+    <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like to talk about a data-capture app.">WhatsApp me</a>
+    <a class="ap-btn" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like to book a free 15-minute scoping call.">Free 15-minute scoping call</a>
+    <a class="ap-btn ghost" href="#packages">See packages</a>
+  </div>
+  <div class="ap-proof">
+    <span class="live-dot" aria-hidden="true"></span>
+    <span>Running daily on a live poultry research trial and a sheep feedlot trial. <a href="examples.html">Try them &rarr;</a></span>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<div id="packages"></div>
+
+<section class="ap-section" aria-labelledby="g-research">
+  <div class="ap-group-head">
+    <h2 id="g-research">RESEARCH &amp; STUDENTS</h2>
+    <p>Trials, datasheets and thesis data.</p>
+  </div>
+  <div class="pk-grid">
+
+    <article class="pk-card">
+      <h3>Trial Capture Kit</h3>
+      <div class="pk-price">R6,000 <small>once-off</small></div>
+      <p class="pk-desc">Offline phone app set up for your trial's datasheets. Exports to your Excel master.</p>
+      <ul class="pk-notes">
+        <li>Optional sync &amp; backup: R150/month</li>
+        <li>Pay 50% to start, 50% on go-live</li>
+      </ul>
+      <div class="pk-cta">
+        <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Trial Capture Kit (R6,000).">WhatsApp me</a>
+        <a class="ap-btn ghost" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like a free 15-minute scoping call about the Trial Capture Kit.">Free 15-minute scoping call</a>
+      </div>
+    </article>
+
+    <article class="pk-card">
+      <h3>Analysis Pack</h3>
+      <div class="pk-price"><span class="from">from</span>R1,800 <small>per chapter</small></div>
+      <p class="pk-desc">Data cleaning, statistics, publication-ready graphs.</p>
+      <ul class="pk-notes">
+        <li>Statistical support. You write your thesis.</li>
+      </ul>
+      <div class="pk-cta">
+        <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Analysis Pack.">WhatsApp me</a>
+        <a class="ap-btn ghost" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like a free 15-minute scoping call about the Analysis Pack.">Free 15-minute scoping call</a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="ap-section" aria-labelledby="g-business">
+  <div class="ap-group-head">
+    <h2 id="g-business">BUSINESS, FARMS &amp; LABS</h2>
+    <p>From one sign-in sheet to a full operation.</p>
+  </div>
+  <div class="pk-grid">
+
+    <article class="pk-card">
+      <h3>Sign-In System</h3>
+      <div class="pk-price">R6,500 <small>setup</small> + R300 <small>/month</small></div>
+      <p class="pk-desc">PIN or RFID card sign-in/out, roles, Excel log and dashboard.</p>
+      <ul class="pk-notes">
+        <li>Door readers quoted at cost plus install</li>
+      </ul>
+      <div class="pk-cta">
+        <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Sign-In System.">WhatsApp me</a>
+        <a class="ap-btn ghost" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like a free 15-minute scoping call about the Sign-In System.">Free 15-minute scoping call</a>
+      </div>
+    </article>
+
+    <article class="pk-card">
+      <h3>Data Capture App</h3>
+      <div class="pk-price"><span class="from">from</span>R15,000</div>
+      <p class="pk-desc">One site, up to 5 capture forms, phone app plus Excel master.</p>
+      <ul class="pk-notes">
+        <li>One round of changes included</li>
+      </ul>
+      <div class="pk-cta">
+        <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Data Capture App.">WhatsApp me</a>
+        <a class="ap-btn ghost" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like a free 15-minute scoping call about the Data Capture App.">Free 15-minute scoping call</a>
+      </div>
+    </article>
+
+    <article class="pk-card recommended">
+      <div class="pk-badge">Recommended</div>
+      <h3>Multi-User System</h3>
+      <div class="pk-price">R32,000</div>
+      <p class="pk-desc">Multiple users and devices, sync to one central master, permissions, reports.</p>
+      <ul class="pk-notes">
+        <li>Everyone captures, one master stays correct</li>
+      </ul>
+      <div class="pk-cta">
+        <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Multi-User System (R32,000).">WhatsApp me</a>
+        <a class="ap-btn ghost" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like a free 15-minute scoping call about the Multi-User System.">Free 15-minute scoping call</a>
+      </div>
+    </article>
+
+    <article class="pk-card">
+      <h3>Full Operations System</h3>
+      <div class="pk-price"><span class="from">from</span>R60,000</div>
+      <p class="pk-desc">Multiple modules, sensors, dashboards.</p>
+      <ul class="pk-notes">
+        <li>Scoped with you, module by module</li>
+      </ul>
+      <div class="pk-cta">
+        <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'm interested in a Full Operations System.">WhatsApp me</a>
+        <a class="ap-btn ghost" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like a free 15-minute scoping call about a Full Operations System.">Free 15-minute scoping call</a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="ap-section" aria-labelledby="g-servers">
+  <div class="ap-group-head">
+    <h2 id="g-servers">SERVERS</h2>
+    <p>Somewhere safe for your master to live.</p>
+  </div>
+  <div class="pk-grid">
+
+    <article class="pk-card">
+      <h3>Server Setup</h3>
+      <div class="pk-price">R3,500 <small>once-off</small></div>
+      <p class="pk-desc">Server, domain, SSL, backups.</p>
+      <div class="pk-cta">
+        <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'm interested in Server Setup (R3,500).">WhatsApp me</a>
+        <a class="ap-btn ghost" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like a free 15-minute scoping call about Server Setup.">Free 15-minute scoping call</a>
+      </div>
+    </article>
+
+    <article class="pk-card">
+      <h3>Managed Hosting &amp; Backup</h3>
+      <div class="pk-price"><span class="from">from</span>R450 <small>/month</small></div>
+      <p class="pk-desc">I keep your server updated, backed up and running.</p>
+      <div class="pk-cta">
+        <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'm interested in Managed Hosting &amp; Backup.">WhatsApp me</a>
+        <a class="ap-btn ghost" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like a free 15-minute scoping call about Managed Hosting &amp; Backup.">Free 15-minute scoping call</a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<p class="ap-anchor">Agencies typically quote <strong>R50,000+</strong> for a custom app.</p>
+
+<!-- WORKS ANYWHERE -->
+<section class="ap-section" style="padding-top:3.5rem" aria-labelledby="g-anywhere">
+  <div class="ap-group-head">
+    <h2 id="g-anywhere">WORKS ANYWHERE</h2>
+    <p>If you write it on paper today, I can put it on a phone.</p>
+  </div>
+  <div class="wa-grid">
+    <div class="wa-item"><h3>Farms</h3><p>Stock counts, feed and health records, temperature sensors in the houses.</p></div>
+    <div class="wa-item"><h3>Labs</h3><p>Sample logging from the bench straight to the master.</p></div>
+    <div class="wa-item"><h3>Clinics</h3><p>Staff sign-in/out and stock counts for supplies.</p></div>
+    <div class="wa-item"><h3>Construction sites</h3><p>Daily inspections and crew sign-in/out.</p></div>
+    <div class="wa-item"><h3>Warehouses</h3><p>Stock counts and goods in and out, on a phone.</p></div>
+    <div class="wa-item"><h3>Schools</h3><p>Staff and visitor sign-in/out with a clean daily log.</p></div>
+    <div class="wa-item"><h3>Gyms</h3><p>Member sign-in by PIN or card, door sensors.</p></div>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section class="ap-close">
+  <div class="ap-close-box">
+    <div>
+      <h2>Tell me what you capture today.</h2>
+      <p>15 minutes on a call and I'll tell you which package fits, or if you need one at all.</p>
+    </div>
+    <div class="ap-hero-cta">
+      <a class="ap-btn solid" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like to talk about a data-capture app.">WhatsApp me</a>
+      <a class="ap-btn" href="https://wa.me/27742959835" target="_blank" rel="noopener" data-wa="Hi, I'd like to book a free 15-minute scoping call.">Free 15-minute scoping call</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">CLEVITA</div>
+      <p>Apps, data systems &amp; agri research</p>
+      <p>Pretoria, South Africa</p>
+    </div>
+    <div class="footer-links">
+      <a href="photography.html">Photography</a>
+      <a href="photography.html#gallery">Portfolio</a>
+      <a href="apps.html">Apps &amp; Systems</a>
+      <a href="consulting.html">Agri &amp; Research</a>
+      <a href="examples.html">Our Work</a>
+      <a href="contact.html">Contact</a>
+      <a href="booking.html">Book Now</a>
+    </div>
+    <div class="footer-contact">
+      <a href="mailto:cletusmulaudi32@gmail.com">cletusmulaudi32@gmail.com</a>
+      <a href="tel:+27742959835">074 295 9835</a>
+      <a href="https://instagram.com/clexyt14" target="_blank">@clexyt14</a>
+    </div>
+  </div>
+  <div class="footer-bottom"><span>&copy; 2026 CLEVITA. All rights reserved.</span></div>
+</footer>
+
+<script src="starfield.js"></script>
+<script src="script.js"></script>
+<script>
+/* Pre-fill each WhatsApp link with the package it came from.
+   Without JS the plain wa.me link still works. */
+document.querySelectorAll('a[data-wa]').forEach(function (a) {
+  var t = document.createElement('textarea'); t.innerHTML = a.getAttribute('data-wa');
+  a.href = 'https://wa.me/27742959835?text=' + encodeURIComponent(t.value);
+});
+</script>
+</body>
+</html>
