@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="A">
 <head>
   <!-- ARRIVAL COVER — runs before any paint, prevents flash -->
   <script>
@@ -28,6 +28,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%230a0a0f'/><circle cx='50' cy='50' r='20' fill='none' stroke='%2300f3ff' stroke-width='4'/><circle cx='50' cy='50' r='8' fill='%2300f3ff'/></svg>">
   <link rel="stylesheet" href="style.css">
+  <script src="theme-dev.js"></script>   <!-- DEV ONLY: delete before push -->
 
 <!-- =========================================================
      CONSULTING PAGE — SCOPED STYLES ONLY
@@ -43,17 +44,17 @@
     display: inline-flex; align-items: center;
     font-family: "Space Mono", monospace;
     font-size: .45rem; letter-spacing: .12em;
-    color: rgba(0,240,224,.62);
-    background: rgba(0,240,224,.055);
-    border: 1px solid rgba(0,240,224,.22);
+    color: rgba(var(--accent-rgb),.62);
+    background: rgba(var(--accent-rgb),.055);
+    border: 1px solid rgba(var(--accent-rgb),.22);
     border-radius: 20px; padding: .18rem .55rem;
     white-space: nowrap; margin: 0 auto;
     animation: navPinchGlow 2.2s ease-in-out infinite;
     pointer-events: none;
   }
   @keyframes navPinchGlow {
-    0%,100% { box-shadow: 0 0 4px rgba(0,240,224,.15); }
-    50%     { box-shadow: 0 0 10px rgba(0,240,224,.45), 0 0 20px rgba(0,240,224,.12); }
+    0%,100% { box-shadow: 0 0 4px rgba(var(--accent-rgb),.15); }
+    50%     { box-shadow: 0 0 10px rgba(var(--accent-rgb),.45), 0 0 20px rgba(var(--accent-rgb),.12); }
   }
 }
 
@@ -65,7 +66,7 @@
   z-index: 1;                 /* starfield sits at 0 (inline), content at 2 → wash sits between */
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(10,10,16,0.82) 0%, rgba(10,10,16,0.86) 100%);
+    linear-gradient(to bottom, rgba(var(--ink-rgb),0.82) 0%, rgba(var(--ink-rgb),0.86) 100%);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
@@ -84,7 +85,7 @@
   position: sticky;
   top: var(--nav-h);
   z-index: 50;
-  background: rgba(10,10,16,0.72);
+  background: rgba(var(--ink-rgb),0.72);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
 }
@@ -103,7 +104,7 @@
   white-space: nowrap; transition: color .2s, background .2s, border-color .2s;
 }
 .consulting-page .subnav a:hover {
-  color: var(--cyan); background: rgba(0,240,224,.06); border-color: rgba(0,240,224,.2);
+  color: var(--accent); background: rgba(var(--accent-rgb),.06); border-color: rgba(var(--accent-rgb),.2);
 }
 /* offset anchor targets so sticky bars don't cover section tops */
 .consulting-page .anchor-offset {
@@ -130,9 +131,9 @@
 }
 .consulting-page .cred-pill {
   font-family: var(--font-m); font-size: .62rem; letter-spacing: .08em;
-  padding: .35rem .8rem; border: 1px solid rgba(0,240,224,.2);
-  border-radius: 20px; color: rgba(0,240,224,.75);
-  background: rgba(0,240,224,.04);
+  padding: .35rem .8rem; border: 1px solid rgba(var(--accent-rgb),.2);
+  border-radius: 20px; color: rgba(var(--accent-rgb),.75);
+  background: rgba(var(--accent-rgb),.04);
 }
 
 /* ── composite explainer box ── */
@@ -140,7 +141,7 @@
   position: relative; z-index: 2;
   max-width: 1100px; margin: 2rem auto 0; padding: 1.8rem 2rem;
   background: var(--card); border: 1px solid var(--border);
-  border-left: 2px solid var(--cyan); border-radius: 4px;
+  border-left: 2px solid var(--accent); border-radius: 4px;
 }
 .consulting-page .composite-box h4 {
   font-size: .95rem; font-weight: 700; margin-bottom: .6rem; color: var(--text);
@@ -149,7 +150,7 @@
   font-size: .82rem; color: var(--muted); line-height: 1.7; margin-bottom: .5rem;
 }
 .consulting-page .composite-box p:last-child { margin-bottom: 0; }
-.consulting-page .composite-box strong { color: var(--cyan); font-weight: 700; }
+.consulting-page .composite-box strong { color: var(--accent); font-weight: 700; }
 
 /* ── quote generator ── */
 .consulting-page .quote-tool {
@@ -179,7 +180,7 @@
   transition: border-color .2s; cursor: none;
 }
 .consulting-page .qt-field input:focus,
-.consulting-page .qt-field select:focus { border-color: rgba(0,240,224,.4); }
+.consulting-page .qt-field select:focus { border-color: rgba(var(--accent-rgb),.4); }
 .consulting-page .qt-field select option { background: var(--ink); }
 
 .consulting-page .qt-result {
@@ -199,21 +200,21 @@
   font-family: var(--font-m); font-size: .72rem; letter-spacing: .1em; color: var(--muted);
 }
 .consulting-page .qt-total .qt-total-val {
-  font-family: var(--font-m); font-size: 1.7rem; font-weight: 700; color: var(--cyan);
+  font-family: var(--font-m); font-size: 1.7rem; font-weight: 700; color: var(--accent);
 }
 .consulting-page .qt-disclaimer {
   font-family: var(--font-m); font-size: .64rem; color: var(--muted);
   line-height: 1.6; margin-top: 1rem; opacity: .85;
 }
-.consulting-page .qt-disclaimer strong { color: var(--cyan); }
+.consulting-page .qt-disclaimer strong { color: var(--accent); }
 .consulting-page .qt-book {
   display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.3rem;
-  padding: .8rem 1.8rem; background: none; border: 1px solid rgba(0,240,224,.35);
-  border-radius: 3px; color: var(--cyan); font-family: var(--font-m);
+  padding: .8rem 1.8rem; background: none; border: 1px solid rgba(var(--accent-rgb),.35);
+  border-radius: 3px; color: var(--accent); font-family: var(--font-m);
   font-size: .78rem; letter-spacing: .1em; cursor: none;
   transition: background .2s, border-color .2s;
 }
-.consulting-page .qt-book:hover { background: rgba(0,240,224,.07); border-color: var(--cyan); }
+.consulting-page .qt-book:hover { background: rgba(var(--accent-rgb),.07); border-color: var(--accent); }
 
 /* ── "how it works" flow ── */
 .consulting-page .flow-section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem 0; }
@@ -227,7 +228,7 @@
 }
 .consulting-page .flow-step .fs-num {
   font-family: var(--font-m); font-size: .7rem; letter-spacing: .12em;
-  color: var(--cyan); margin-bottom: .6rem;
+  color: var(--accent); margin-bottom: .6rem;
 }
 .consulting-page .flow-step h5 { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; }
 .consulting-page .flow-step p {
@@ -239,7 +240,7 @@
 .consulting-page .pay-box {
   position: relative; z-index: 2;
   background: var(--card); border: 1px solid var(--border);
-  border-left: 2px solid var(--cyan); border-radius: 6px; padding: 2rem;
+  border-left: 2px solid var(--accent); border-radius: 6px; padding: 2rem;
   margin-top: 1.5rem;
 }
 .consulting-page .pay-box h4 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color:#fff; }
@@ -248,10 +249,10 @@
   font-size: .84rem; color: rgba(255,255,255,0.72); line-height: 1.6;
   padding-left: 1.1rem; position: relative;
 }
-.consulting-page .pay-term::before { content: '—'; position: absolute; left: 0; color: var(--cyan); }
-.consulting-page .pay-term strong { color: var(--cyan); font-weight: 700; }
+.consulting-page .pay-term::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+.consulting-page .pay-term strong { color: var(--accent); font-weight: 700; }
 .consulting-page .bank-box {
-  background: rgba(16,16,26,0.88); border: 1px solid rgba(0,240,224,0.15);
+  background: rgba(16,16,26,0.88); border: 1px solid rgba(var(--accent-rgb),0.15);
   border-radius: 3px; padding: 1.5rem;
 }
 .consulting-page .bank-box h5 {
@@ -265,7 +266,7 @@
   font-family: var(--font-m); font-size: .6rem; color: var(--muted);
   margin-bottom: .2rem; letter-spacing: .08em;
 }
-.consulting-page .bank-val { font-family: var(--font-m); font-size: .82rem; color: var(--cyan); }
+.consulting-page .bank-val { font-family: var(--font-m); font-size: .82rem; color: var(--accent); }
 .consulting-page .pay-note {
   font-family: var(--font-m); font-size: .68rem; color: rgba(255,255,255,0.6);
   line-height: 1.7; margin-top: 1.2rem;
@@ -276,7 +277,7 @@
 .consulting-page .rnd-section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem 0; }
 .consulting-page .rnd-box {
   position: relative; z-index: 2;
-  background: linear-gradient(135deg, rgba(240,165,0,.05), rgba(0,240,224,.04));
+  background: linear-gradient(135deg, rgba(240,165,0,.05), rgba(var(--accent-rgb),.04));
   border: 1px solid var(--border); border-radius: 6px; padding: 2rem;
 }
 .consulting-page .rnd-box .rnd-flag {
@@ -307,7 +308,7 @@
 }
 </style>
 </head>
-<body class="consulting-page">
+<body class="consulting-page" data-section="agri">
 
 <div class="c-dot"></div>
 <div class="c-ring"></div>
@@ -343,7 +344,7 @@
 <!-- Section jump-menu so visitors see the full offering, not just soil -->
 <div class="subnav">
   <div class="subnav-inner">
-    <a href="consulting.html" style="color:var(--cyan)">&larr; Overview</a>
+    <a href="consulting.html" style="color:var(--accent)">&larr; Overview</a>
     <a href="#soil">Soil Testing</a>
     <a href="#services">Agronomy</a>
     <a href="#data">Apps &amp; Data</a>

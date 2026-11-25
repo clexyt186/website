@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="A">
 <head>
   <!-- ARRIVAL COVER — runs before any paint, prevents flash -->
   <script>
@@ -28,6 +28,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%230a0a0f'/><circle cx='50' cy='50' r='20' fill='none' stroke='%2300f3ff' stroke-width='4'/><circle cx='50' cy='50' r='8' fill='%2300f3ff'/></svg>">
   <link rel="stylesheet" href="style.css">
+  <script src="theme-dev.js"></script>   <!-- DEV ONLY: delete before push -->
 
 <!-- =========================================================
      CONSULTING HUB — SCOPED STYLES ONLY (.consulting-hub)
@@ -40,24 +41,24 @@
     display: inline-flex; align-items: center;
     font-family: "Space Mono", monospace;
     font-size: .45rem; letter-spacing: .12em;
-    color: rgba(0,240,224,.62);
-    background: rgba(0,240,224,.055);
-    border: 1px solid rgba(0,240,224,.22);
+    color: rgba(var(--accent-rgb),.62);
+    background: rgba(var(--accent-rgb),.055);
+    border: 1px solid rgba(var(--accent-rgb),.22);
     border-radius: 20px; padding: .18rem .55rem;
     white-space: nowrap; margin: 0 auto;
     animation: navPinchGlow 2.2s ease-in-out infinite;
     pointer-events: none;
   }
   @keyframes navPinchGlow {
-    0%,100% { box-shadow: 0 0 4px rgba(0,240,224,.15); }
-    50%     { box-shadow: 0 0 10px rgba(0,240,224,.45), 0 0 20px rgba(0,240,224,.12); }
+    0%,100% { box-shadow: 0 0 4px rgba(var(--accent-rgb),.15); }
+    50%     { box-shadow: 0 0 10px rgba(var(--accent-rgb),.45), 0 0 20px rgba(var(--accent-rgb),.12); }
   }
 }
 
 /* readability wash — blur kept, text always sits above it */
 .consulting-hub .page-backdrop {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(10,10,16,0.80) 0%, rgba(10,10,16,0.86) 100%);
+  background: linear-gradient(to bottom, rgba(var(--ink-rgb),0.80) 0%, rgba(var(--ink-rgb),0.86) 100%);
   backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
 }
 
@@ -70,7 +71,7 @@
 }
 .consulting-hub .hub-tag {
   font-family: var(--font-m); font-size: .68rem; letter-spacing: .2em;
-  color: var(--cyan); margin-bottom: 1rem;
+  color: var(--accent); margin-bottom: 1rem;
 }
 .consulting-hub .hub-hero h1 {
   font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800;
@@ -87,8 +88,8 @@
 }
 .consulting-hub .hub-cred {
   font-family: var(--font-m); font-size: .6rem; letter-spacing: .08em;
-  padding: .32rem .75rem; border: 1px solid rgba(0,240,224,.22);
-  border-radius: 20px; color: rgba(0,240,224,.78); background: rgba(0,240,224,.04);
+  padding: .32rem .75rem; border: 1px solid rgba(var(--accent-rgb),.22);
+  border-radius: 20px; color: rgba(var(--accent-rgb),.78); background: rgba(var(--accent-rgb),.04);
 }
 
 /* big option cards */
@@ -102,19 +103,19 @@
   position: relative; overflow: hidden;
   display: flex; flex-direction: column;
   min-height: 220px; padding: 2rem;
-  background: rgba(22,22,31,0.82);
+  background: rgba(var(--card-rgb),0.82);
   border: 1px solid var(--border); border-radius: 8px;
   text-decoration: none; color: inherit;
   transition: transform .3s var(--ease), border-color .3s, background .3s;
 }
 .consulting-hub .hub-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(0,240,224,.4);
-  background: rgba(22,22,31,0.95);
+  border-color: rgba(var(--accent-rgb),.4);
+  background: rgba(var(--card-rgb),0.95);
 }
 .consulting-hub .hub-card::before {
   content:''; position:absolute; top:0; left:0; right:0; height:2px;
-  background: linear-gradient(to right, transparent, var(--cyan), transparent);
+  background: linear-gradient(to right, transparent, var(--accent), transparent);
   transform: scaleX(0); transition: transform .4s var(--ease);
 }
 .consulting-hub .hub-card:hover::before { transform: scaleX(1); }
@@ -125,7 +126,7 @@
 
 .consulting-hub .hub-num {
   font-family: var(--font-m); font-size: .68rem; letter-spacing: .14em;
-  color: var(--cyan); margin-bottom: 1rem;
+  color: var(--accent); margin-bottom: 1rem;
 }
 .consulting-hub .hub-card.amber .hub-num { color: var(--amber); }
 .consulting-hub .hub-card h2 {
@@ -141,7 +142,7 @@
   gap: 1rem;
 }
 .consulting-hub .hub-price {
-  font-family: var(--font-m); font-size: .82rem; color: var(--cyan);
+  font-family: var(--font-m); font-size: .82rem; color: var(--accent);
 }
 .consulting-hub .hub-card.amber .hub-price { color: var(--amber); }
 .consulting-hub .hub-go {
@@ -165,9 +166,9 @@
   text-decoration: none; transition: background .2s, border-color .2s;
 }
 .consulting-hub .hub-btn.primary {
-  border: 1px solid rgba(0,240,224,.4); color: var(--cyan);
+  border: 1px solid rgba(var(--accent-rgb),.4); color: var(--accent);
 }
-.consulting-hub .hub-btn.primary:hover { background: rgba(0,240,224,.08); border-color: var(--cyan); }
+.consulting-hub .hub-btn.primary:hover { background: rgba(var(--accent-rgb),.08); border-color: var(--accent); }
 .consulting-hub .hub-btn.ghost {
   border: 1px solid var(--border); color: rgba(255,255,255,0.7);
 }
@@ -178,7 +179,7 @@
 }
 </style>
 </head>
-<body class="consulting-hub">
+<body class="consulting-hub" data-section="agri">
 
 <div class="c-dot"></div>
 <div class="c-ring"></div>
@@ -220,7 +221,7 @@
     <span class="hub-cred">Hons. Plant &amp; Soil Sciences</span>
     <span class="hub-cred">SANAS-accredited lab</span>
     <span class="hub-cred">Pretoria</span>
-    <a href="examples.html" class="hub-cred" style="color:var(--cyan);text-decoration:none;border-color:rgba(0,240,224,.4)">→ See recent work</a>
+    <a href="examples.html" class="hub-cred" style="color:var(--accent);text-decoration:none;border-color:rgba(var(--accent-rgb),.4)">→ See recent work</a>
   </div>
 </div>
 
@@ -251,7 +252,7 @@
     <div class="hub-num">03</div>
     <h2>Apps &amp; Data Systems</h2>
     <p>Automated data capture and custom farm apps — production records, staff management, scheduling and dashboards. Currently deployed in agriculture, transferable anywhere.</p>
-    <p style="font-size:.75rem;color:var(--cyan);margin-top:-.6rem">→ See real examples running today on the Examples page</p>
+    <p style="font-size:.75rem;color:var(--accent);margin-top:-.6rem">→ See real examples running today on the Examples page</p>
     <div class="hub-meta">
       <span class="hub-price">from R4000</span>
       <span class="hub-go">Open <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>

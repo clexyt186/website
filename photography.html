@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="A">
 <head>
   <!-- ARRIVAL COVER — runs before any paint, prevents flash -->
   <script>
@@ -28,6 +28,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%230a0a0f'/><circle cx='50' cy='50' r='20' fill='none' stroke='%2300f3ff' stroke-width='4'/><circle cx='50' cy='50' r='8' fill='%2300f3ff'/></svg>">
   <link rel="stylesheet" href="style.css">
+  <script src="theme-dev.js"></script>   <!-- DEV ONLY: delete before push -->
 
 <style>
 .nav-pinch-hint {
@@ -40,9 +41,9 @@
     font-family: "Space Mono", monospace;
     font-size: .45rem;
     letter-spacing: .12em;
-    color: rgba(0,240,224,.62);
-    background: rgba(0,240,224,.055);
-    border: 1px solid rgba(0,240,224,.22);
+    color: rgba(var(--accent-rgb),.62);
+    background: rgba(var(--accent-rgb),.055);
+    border: 1px solid rgba(var(--accent-rgb),.22);
     border-radius: 20px;
     padding: .18rem .55rem;
     white-space: nowrap;
@@ -51,13 +52,13 @@
     pointer-events: none;
   }
   @keyframes navPinchGlow {
-    0%,100% { box-shadow: 0 0 4px rgba(0,240,224,.15); }
-    50%      { box-shadow: 0 0 10px rgba(0,240,224,.45), 0 0 20px rgba(0,240,224,.12); }
+    0%,100% { box-shadow: 0 0 4px rgba(var(--accent-rgb),.15); }
+    50%      { box-shadow: 0 0 10px rgba(var(--accent-rgb),.45), 0 0 20px rgba(var(--accent-rgb),.12); }
   }
 }
 </style>
 </head>
-<body>
+<body data-section="photo">
 
 <div class="c-dot"></div>
 <div class="c-ring"></div>
@@ -233,7 +234,7 @@
   color:var(--muted); cursor:none; transition:all .2s;
 }
 .gf-btn:hover { border-color:rgba(255,255,255,.2); color:var(--text); }
-.gf-btn.active { border-color:rgba(0,240,224,.4); color:var(--cyan); background:rgba(0,240,224,.05); }
+.gf-btn.active { border-color:rgba(var(--accent-rgb),.4); color:var(--accent); background:rgba(var(--accent-rgb),.05); }
 
 /* Masonry */
 .masonry-grid {
@@ -272,7 +273,7 @@
 .masonry-item::after {
   content:'';
   position:absolute; inset:0;
-  border:0px solid var(--cyan);
+  border:0px solid var(--accent);
   transition:border-width .25s, opacity .25s;
   opacity:0; pointer-events:none; z-index:2;
 }
@@ -355,9 +356,9 @@
   line-height:1;
 }
 .lb-close:hover {
-  background:rgba(0,240,224,.15);
-  border-color:var(--cyan);
-  color:var(--cyan);
+  background:rgba(var(--accent-rgb),.15);
+  border-color:var(--accent);
+  color:var(--accent);
   transform:rotate(90deg);
 }
 
@@ -374,9 +375,9 @@
   display:flex; align-items:center; justify-content:center;
 }
 .lb-nav:hover {
-  background:rgba(0,240,224,.1);
-  border-color:var(--cyan);
-  color:var(--cyan);
+  background:rgba(var(--accent-rgb),.1);
+  border-color:var(--accent);
+  color:var(--accent);
   transform:translateY(-50%) scale(1.08);
 }
 .lb-prev { left:1.5rem; }

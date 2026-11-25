@@ -11,13 +11,13 @@ try {
     const dot = document.querySelector('.c-dot');
     const ring = document.querySelector('.c-ring');
     if (dot && ring) {
-      dot.style.cssText  += ';width:7px;height:7px;background:#00f0e0;box-shadow:0 0 14px #00f0e0,0 0 28px rgba(0,240,224,.5);z-index:99999;';
-      ring.style.cssText += ';width:48px;height:48px;border:2px solid rgba(0,240,224,.9);box-shadow:0 0 22px rgba(0,240,224,.55);transition:width .18s,height .18s,border-color .18s,box-shadow .18s,transform .15s;z-index:99998;';
+      dot.style.cssText  += ';width:7px;height:7px;background:var(--accent);box-shadow:0 0 14px var(--accent),0 0 28px rgba(var(--accent-rgb),.5);z-index:99999;';
+      ring.style.cssText += ';width:48px;height:48px;border:2px solid rgba(var(--accent-rgb),.9);box-shadow:0 0 22px rgba(var(--accent-rgb),.55);transition:width .18s,height .18s,border-color .18s,box-shadow .18s,transform .15s;z-index:99998;';
       let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
       (function tick(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; dot.style.left=mx+'px'; dot.style.top=my+'px'; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(tick); })();
       window.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; }, {passive:true});
-      document.addEventListener('mouseover', e=>{ if(e.target.closest('a,button')){ ring.style.width='64px'; ring.style.height='64px'; ring.style.borderColor='rgba(0,240,224,1)'; ring.style.boxShadow='0 0 34px rgba(0,240,224,.9)'; } }, {passive:true});
-      document.addEventListener('mouseout',  e=>{ if(e.target.closest('a,button')){ ring.style.width='48px'; ring.style.height='48px'; ring.style.borderColor='rgba(0,240,224,.9)'; ring.style.boxShadow='0 0 22px rgba(0,240,224,.55)'; } }, {passive:true});
+      document.addEventListener('mouseover', e=>{ if(e.target.closest('a,button')){ ring.style.width='64px'; ring.style.height='64px'; ring.style.borderColor='rgba(var(--accent-rgb),1)'; ring.style.boxShadow='0 0 34px rgba(var(--accent-rgb),.9)'; } }, {passive:true});
+      document.addEventListener('mouseout',  e=>{ if(e.target.closest('a,button')){ ring.style.width='48px'; ring.style.height='48px'; ring.style.borderColor='rgba(var(--accent-rgb),.9)'; ring.style.boxShadow='0 0 22px rgba(var(--accent-rgb),.55)'; } }, {passive:true});
       window.addEventListener('mousedown', ()=>{ dot.style.transform='translate(-50%,-50%) scale(2.5)'; ring.style.transform='translate(-50%,-50%) scale(.5)'; }, {passive:true});
       window.addEventListener('mouseup',   ()=>{ dot.style.transform=''; ring.style.transform=''; }, {passive:true});
     }
@@ -30,7 +30,7 @@ try {
   if ('ontouchstart' in window) {
     document.querySelectorAll('.c-dot,.c-ring').forEach(el => el.style.display = 'none');
     const gl = document.createElement('div');
-    gl.style.cssText = 'position:fixed;width:52px;height:52px;border-radius:50%;border:2px solid rgba(0,240,224,.85);box-shadow:0 0 24px rgba(0,240,224,.7);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);opacity:0;transition:opacity .1s;top:0;left:0;will-change:left,top;';
+    gl.style.cssText = 'position:fixed;width:52px;height:52px;border-radius:50%;border:2px solid rgba(var(--accent-rgb),.85);box-shadow:0 0 24px rgba(var(--accent-rgb),.7);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);opacity:0;transition:opacity .1s;top:0;left:0;will-change:left,top;';
     document.body.appendChild(gl);
     let gx=0, gy=0, cgx=0, cgy=0, hideT;
     (function t(){ cgx+=(gx-cgx)*.3; cgy+=(gy-cgy)*.3; gl.style.left=cgx+'px'; gl.style.top=cgy+'px'; requestAnimationFrame(t); })();
