@@ -160,6 +160,13 @@ nav.scrolled { background: rgba(var(--ink-rgb),0.95); }
 }
 .nav-links a { transition: color .2s; }
 .nav-links a:hover { color: var(--text); }
+.nav-links a.nav-active { color: var(--text); }
+/* Seven links: tighten on mid widths, hand over to the burger below 960px */
+@media (max-width: 1180px) { .nav-links { gap: 1.25rem; font-size: .8rem; } nav { padding: 0 1.5rem; } }
+@media (max-width: 960px) {
+  .nav-links { display: none !important; }
+  .burger { display: flex !important; cursor: pointer !important; pointer-events: all !important; }
+}
 .nav-cta {
   padding: .45rem 1.2rem;
   border: 1px solid rgba(var(--accent-rgb),0.35);
