@@ -212,24 +212,6 @@ try {
 } catch(e){ console.warn('[CLX] robot', e); }
 
 
-// ── 7. STATS COUNTER ─────────────────────────────────────────────
-try {
-  const nums = document.querySelectorAll('.stat-n');
-  if (nums.length) {
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (!en.isIntersecting) return;
-        const el=en.target; if(el.dataset.counted) return; el.dataset.counted='1';
-        const target=parseInt(el.dataset.target), t0=performance.now();
-        function step(now){ const t=Math.min((now-t0)/1800,1),ease=1-Math.pow(1-t,3); el.textContent=Math.floor(ease*target)+(target>10?'+':''); if(t<1)requestAnimationFrame(step); else el.textContent=target+'+'; }
-        requestAnimationFrame(step); obs.unobserve(el);
-      });
-    }, {threshold:.2});
-    nums.forEach(n => obs.observe(n));
-  }
-} catch(e){ console.warn('[CLX] stats', e); }
-
-
 // ── 8. NOTIFICATIONS ─────────────────────────────────────────────
 function showNotif(msg, type) {
   try {

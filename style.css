@@ -696,6 +696,27 @@ nav.scrolled { background: rgba(var(--ink-rgb),0.95); }
 }
 .strip-text strong { color: var(--text); }
 
+/* Proof strip (replaces the old number counters) */
+.proof-strip {
+  max-width: 1100px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+}
+.proof { display: flex; gap: .8rem; align-items: flex-start; }
+.proof-mark {
+  flex: none; width: 8px; height: 8px; margin-top: .45rem;
+  border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb),.6);
+}
+.proof p { font-size: .9rem; line-height: 1.55; color: var(--muted); }
+.proof strong { color: var(--text); font-weight: 700; }
+@media (max-width: 768px) {
+  .proof-strip { grid-template-columns: 1fr; gap: .9rem; }
+  .proof p { font-size: .82rem; }
+}
+
 /* === FOLDING CARD TEASER === */
 .fold-teaser {
   max-width: 1100px;
