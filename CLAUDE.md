@@ -33,10 +33,11 @@ Static site (HTML/CSS/JS, no build step). Work happens on branch `site-refresh`;
 - PARTIAL 9: no banned words, but many visible em dashes remain (page titles, consulting, examples, games, photography, services, booking). services.html:755 splits the soil-tier option text on the em dash, so lines 444-445 and 755 have to change together.
 - 12: booking/games changed only in nav and footer (booking footer: Johannesburg to Pretoria). script.js: cursor colours now use CSS vars, and the stats counter was removed (item 1). starfield.js, update_calendar.py and sw.js are unchanged. Soil/quote content: colour-only changes. The old app price cards on services.html were replaced by a link box to apps.html.
 
-## Left to do (in order, each needs a "go")
-1. Choose the final theme (B matches item 5). Set it on every page's `<html data-theme>` and decide on `data-section` for booking/games.
-2. Raise `--muted` to pass AA (about 0.55 alpha gives roughly 6:1).
-3. Remove visible em dashes (ask before touching booking.html; change services.html 444-445 and 755 together).
-4. Bump the sw.js cache name (`clexyt-v2`). Otherwise returning visitors can get a stale style.css/script.js from the cache.
-5. Small: consulting.html:258 still says "Examples page". Dead `.stat-n` / `.strip-stat` CSS (style.css:684-699, 1417).
-6. Before any push: delete theme-dev.js and its `<script>` line on the 8 pages (search "theme-dev.js").
+## Follow-up (done 2026-11-27)
+All six fixes are done and committed (not pushed): theme B fixed on the 7 themed pages, `--muted` at 55% (AA), visible em dashes removed, sw.js cache `clexyt-v3`, "Our Work page" wording, unused counter CSS removed, theme-dev.js deleted.
+
+## Still open (owner's call)
+- booking.html and games.html have no `data-theme`, so they still use the old cyan look. Em dashes remain on booking.html.
+- Em dashes remain in the soil-testing and quote-generator text on services.html (383-475, 575, 755-824). services.html:755 splits the option text on the em dash, so 444-445 and 755 have to change together.
+- The contact.html footer email differs from the other pages.
+- Bump the sw.js `CACHE` name whenever style.css, script.js or index.html change.
