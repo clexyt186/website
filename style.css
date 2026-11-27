@@ -1807,9 +1807,10 @@ nav.scrolled { background: rgba(var(--ink-rgb),0.95); }
 .choice-panel .panel-price-hint { color: rgba(255,255,255,.78); }
 @media (max-width: 768px) {
   .choice-panel .panel-content {
-    width: 100%;
+    flex: 1 1 auto; min-width: 0; width: auto !important; max-width: 100%;
     padding: .9rem 1rem !important;
   }
+  .choice-panel .panel-price-hint { white-space: normal !important; }
   .choice-panel .panel-label      { font-size: .66rem !important; }
   .choice-panel .panel-price-hint { font-size: .78rem !important; }
   .choice-panel .panel-cta        { font-size: .74rem !important; padding: .35rem .7rem !important; }
