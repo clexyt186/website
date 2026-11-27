@@ -15,7 +15,7 @@ html { scroll-behavior: smooth; }
   --border:   rgba(255,255,255,0.07);
   --cyan:     #00f0e0;
   --amber:    #f0a500;
-  --muted:    rgba(255,255,255,0.35);
+  --muted:    rgba(255,255,255,0.55);   /* ~6:1 on --ink, passes WCAG AA */
   --text:     rgba(255,255,255,0.88);
   --font-h:   'Syne', sans-serif;
   --font-m:   'Space Mono', monospace;
