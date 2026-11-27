@@ -81,33 +81,6 @@
   max-width: 620px; margin: 0 auto; line-height: 1.7;
 }
 
-/* project cards — same visual language as consulting.html's hub-card */
-.examples-hub .ex-grid {
-  position: relative; z-index: 3;
-  max-width: 1100px; margin: 1.5rem auto 0;
-  padding: 0 2rem 5rem;
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;
-}
-.examples-hub .ex-card {
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column;
-  padding: 2rem;
-  background: rgba(var(--card-rgb),0.82);
-  border: 1px solid var(--border); border-radius: 8px;
-  transition: transform .3s var(--ease), border-color .3s, background .3s;
-}
-.examples-hub .ex-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(var(--accent-rgb),.4);
-  background: rgba(var(--card-rgb),0.95);
-}
-.examples-hub .ex-card::before {
-  content:''; position:absolute; top:0; left:0; right:0; height:2px;
-  background: linear-gradient(to right, transparent, var(--accent), transparent);
-  transform: scaleX(0); transition: transform .4s var(--ease);
-}
-.examples-hub .ex-card:hover::before { transform: scaleX(1); }
-
 .examples-hub .ex-tag {
   font-family: var(--font-m); font-size: .62rem; letter-spacing: .14em;
   color: var(--accent); margin-bottom: .9rem;
@@ -116,14 +89,6 @@
 .examples-hub .ex-tag-dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb),.7);
-}
-.examples-hub .ex-card h2 {
-  font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em;
-  margin-bottom: .6rem; color: #ffffff;
-}
-.examples-hub .ex-card p {
-  font-size: .87rem; color: rgba(255,255,255,0.62);
-  line-height: 1.7; margin-bottom: 1rem;
 }
 .examples-hub .ex-features {
   list-style: none; padding: 0; margin: 0 0 1.4rem;
@@ -151,19 +116,100 @@
 .examples-hub .ex-btn svg { transition: transform .2s; }
 .examples-hub .ex-btn:hover svg { transform: translateX(3px); }
 .examples-hub .ex-note {
-  font-family: var(--font-m); font-size: .68rem; color: rgba(255,255,255,0.4);
+  font-family: var(--font-m); font-size: .68rem; color: rgba(255,255,255,0.6);
 }
 
-/* "more coming" placeholder card */
-.examples-hub .ex-card.placeholder {
-  align-items: center; justify-content: center; text-align: center;
-  border-style: dashed; opacity: .55;
+/* ── jump menu ── */
+.examples-hub .ex-jump {
+  position: relative; z-index: 3;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem;
+  max-width: 1100px; margin: 1.6rem auto 0; padding: 0 1.25rem;
 }
-.examples-hub .ex-card.placeholder:hover { transform: none; border-color: var(--border); background: rgba(var(--card-rgb),0.82); }
-.examples-hub .ex-card.placeholder p { margin: 0; font-size: .85rem; }
+.examples-hub .ex-jump a {
+  font-family: var(--font-m); font-size: .7rem; letter-spacing: .06em;
+  padding: .5rem .9rem; border-radius: 20px;
+  border: 1px solid rgba(var(--accent-rgb),.3); color: rgba(255,255,255,.85);
+  background: rgba(var(--card-rgb),.7); transition: border-color .2s, color .2s;
+}
+.examples-hub .ex-jump a:hover { border-color: var(--accent); color: var(--accent); }
 
-@media (max-width: 768px) {
-  .examples-hub .ex-grid { grid-template-columns: 1fr; }
+/* ── one section per example ── */
+.examples-hub .ex-list {
+  position: relative; z-index: 3;
+  max-width: 1100px; margin: 2.5rem auto 0; padding: 0 2rem 5rem;
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+.examples-hub .ex-case {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2rem;
+  padding: 2rem; border-radius: 8px;
+  background: rgba(var(--card-rgb),.88); border: 1px solid var(--border);
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
+}
+.examples-hub .ex-case:target { border-color: rgba(var(--accent-rgb),.6); }
+.examples-hub .ex-case h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .6rem; color: #fff; }
+.examples-hub .ex-case > div > p { font-size: .87rem; color: rgba(255,255,255,.7); line-height: 1.7; margin-bottom: 1rem; }
+.examples-hub .ex-for {
+  font-family: var(--font-m); font-size: .68rem; color: rgba(255,255,255,.6);
+  line-height: 1.6; margin: 0 0 1.2rem;
+}
+.examples-hub .ex-for a { color: var(--accent); }
+.examples-hub .ex-soon {
+  display: inline-block; font-family: var(--font-m); font-size: .68rem; letter-spacing: .08em;
+  color: rgba(255,255,255,.7); padding: .55rem .9rem; border: 1px dashed rgba(255,255,255,.25); border-radius: 3px;
+}
+
+/* screenshots: a mock screen shows until a real file exists at the img src */
+.examples-hub .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; align-content: start; }
+.examples-hub .shot {
+  position: relative; margin: 0; aspect-ratio: 9 / 16; overflow: hidden;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(160deg, rgba(var(--accent-rgb),.08), rgba(var(--ink-rgb),.9) 60%);
+}
+.examples-hub .shot img, .examples-hub .shot video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; background: #000;
+}
+.examples-hub .shot figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  padding: 1.6rem .55rem .55rem;
+  font-family: var(--font-m); font-size: .6rem; line-height: 1.35; letter-spacing: .03em; color: #fff;
+  background: linear-gradient(to top, rgba(0,0,0,.85), transparent);
+}
+.examples-hub .shot-tag {
+  position: absolute; top: .5rem; left: .5rem; z-index: 1;
+  font-family: var(--font-m); font-size: .5rem; letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(255,255,255,.75); padding: .2rem .4rem; border-radius: 2px; background: rgba(0,0,0,.45);
+}
+.examples-hub .mock {
+  position: absolute; inset: 0; padding: 22% 12% 30%;
+  display: flex; flex-direction: column; gap: 6%;
+}
+.examples-hub .mock i {
+  display: block; flex: 0 0 9%; border-radius: 4px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1);
+}
+.examples-hub .m-form i:last-child { background: rgba(var(--accent-rgb),.4); border-color: var(--accent); width: 70%; }
+.examples-hub .m-list i { flex-basis: 7%; border-left: 3px solid rgba(var(--accent-rgb),.7); }
+.examples-hub .m-alert i:nth-child(odd) { flex-basis: 14%; border-color: rgba(var(--accent-rgb),.55); background: rgba(var(--accent-rgb),.12); }
+.examples-hub .m-chart { flex-direction: row; align-items: flex-end; gap: 7%; padding-top: 40%; }
+.examples-hub .m-chart i { flex: 1 1 0; background: rgba(var(--accent-rgb),.45); border-color: var(--accent); }
+.examples-hub .m-chart i:nth-child(1) { height: 35%; } .examples-hub .m-chart i:nth-child(2) { height: 70%; }
+.examples-hub .m-chart i:nth-child(3) { height: 50%; } .examples-hub .m-chart i:nth-child(4) { height: 90%; }
+.examples-hub .m-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 14%; gap: 5%; }
+.examples-hub .m-grid i { flex: none; }
+.examples-hub .m-video { align-items: center; justify-content: center; }
+.examples-hub .m-video::before {
+  content: ''; width: 0; height: 0; margin-left: 6%;
+  border-style: solid; border-width: 14px 0 14px 24px;
+  border-color: transparent transparent transparent rgba(var(--accent-rgb),.85);
+}
+
+@media (max-width: 900px) {
+  .examples-hub .ex-case { grid-template-columns: 1fr; gap: 1.4rem; padding: 1.5rem 1.25rem; }
+  .examples-hub .ex-list { padding: 0 1.25rem 4rem; }
+}
+@media (max-width: 480px) {
+  .examples-hub .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .examples-hub .ex-case h2 { font-size: 1.35rem; }
 }
 </style>
 </head>
@@ -201,55 +247,124 @@
 
 <!-- HERO -->
 <div class="hub-hero">
-  <div class="hub-tag">REAL SYSTEMS, RUNNING TODAY</div>
+  <div class="hub-tag">SEE THE APPS</div>
   <h1>Apps built and<br>deployed in the field</h1>
-  <p>Not concepts. Working software already running on real operations. Below are live examples you can try yourself.</p>
+  <p>Every package on the <a href="apps.html" style="color:var(--accent)">Apps &amp; Systems</a> page has an example here. The live ones you can open and try yourself.</p>
 </div>
 
-<!-- PROJECT CARDS -->
-<div class="ex-grid">
+<nav class="ex-jump" aria-label="Examples">
+  <a href="#ex-eggsact">EGGSACT: sign-in &amp; capture</a>
+  <a href="#ex-feedalot">FeedAlot: data capture</a>
+  <a href="#ex-analysis">Analysis Pack</a>
+  <a href="#ex-servers">Servers &amp; hosting</a>
+</nav>
 
-  <div class="ex-card">
-    <div class="ex-tag"><span class="ex-tag-dot"></span>POULTRY / AGRITECH</div>
-    <h2>EGGSACT</h2>
-    <p>A full farm data-capture system for layer trials, built for real production use, not a demo. Runs on the farm's own PCs as the master record, with a companion phone app so workers can capture data offline and sync it in when they're back in range.</p>
-    <ul class="ex-features">
-      <li>Works fully offline, nothing lost without signal</li>
-      <li>Per-house data, formulas and reports built in</li>
-      <li>Installs straight from the browser, no app store</li>
-    </ul>
-    <div class="ex-meta">
-      <a class="ex-btn" href="eggsact-worker/">
-        Try the worker app
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <span class="ex-note">Opens on your phone. Add it to your Home Screen to install</span>
+<!-- ═══ EXAMPLES ═══════════════════════════════════════════════
+     Screenshots: drop files into images/examples/ with these exact
+     names and they replace the mock screens automatically:
+       <id>-1.jpg  <id>-2.jpg  <id>-3.jpg  <id>-demo.mp4
+     ids: eggsact, feedalot, analysis, servers
+     ═══════════════════════════════════════════════════════════ -->
+<div class="ex-list">
+
+  <section class="ex-case" id="ex-eggsact">
+    <div>
+      <div class="ex-tag"><span class="ex-tag-dot"></span>LIVE / POULTRY TRIAL</div>
+      <h2>EGGSACT</h2>
+      <p>A near full-scale farm system for layer trials. Workers sign in on their phone, capture each house's data offline, and it syncs into one master record on the farm PC. Notifications flag anything out of range.</p>
+      <ul class="ex-features">
+        <li>Worker sign-in with roles</li>
+        <li>Offline capture, synced to one master</li>
+        <li>Notifications and built-in reports</li>
+      </ul>
+      <p class="ex-for">Example for: <a href="apps.html#packages">Multi-User System</a> · <a href="apps.html#packages">Sign-In System</a> · <a href="apps.html#packages">Full Operations System</a></p>
+      <div class="ex-meta">
+        <a class="ex-btn" href="eggsact-worker/">
+          Try the worker app
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="ex-note">Opens on your phone. Add it to your Home Screen to install</span>
+      </div>
     </div>
-  </div>
-
-  <div class="ex-card">
-    <div class="ex-tag"><span class="ex-tag-dot"></span>FEEDLOT / LIVESTOCK</div>
-    <h2>CLEVITA FeedAlot</h2>
-    <p>A full feedlot trial tracker for sheep: weighing, FAMACHA, feeding and stock levels, health records, and ration formulation, all in one place. Built the same way as EGGSACT: a real master record with a companion app so anyone can capture data offline and sync it in.</p>
-    <ul class="ex-features">
-      <li>Works fully offline, nothing lost without signal</li>
-      <li>Per-group data, live feed-stock tracking, ration calculator</li>
-      <li>Installs straight from the browser, no app store</li>
-    </ul>
-    <div class="ex-meta">
-      <a class="ex-btn" href="feedalot-worker/">
-        Try the FeedAlot app
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <span class="ex-note">Opens on your phone. Add it to your Home Screen to install</span>
+    <div class="shots">
+      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/eggsact-1.jpg" alt="EGGSACT worker sign-in screen" loading="lazy" onerror="this.remove()"><figcaption>Worker sign-in</figcaption></figure>
+      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/eggsact-2.jpg" alt="EGGSACT daily capture form" loading="lazy" onerror="this.remove()"><figcaption>Daily house capture</figcaption></figure>
+      <figure class="shot"><div class="mock m-alert"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/eggsact-3.jpg" alt="EGGSACT notifications and master record" loading="lazy" onerror="this.remove()"><figcaption>Notifications &amp; master</figcaption></figure>
+      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><video src="images/examples/eggsact-demo.mp4" muted playsinline controls preload="metadata" onerror="this.remove()"></video><figcaption>Demo video</figcaption></figure>
     </div>
-  </div>
+  </section>
 
-  <div class="ex-card placeholder">
-    <p>More examples coming soon</p>
-  </div>
+  <section class="ex-case" id="ex-feedalot">
+    <div>
+      <div class="ex-tag"><span class="ex-tag-dot"></span>LIVE / SHEEP FEEDLOT TRIAL</div>
+      <h2>CLEVITA FeedAlot</h2>
+      <p>A data capture app for a sheep feedlot trial: weighing, FAMACHA, feeding and stock levels, health records and ration formulation. Captured offline on a phone, exported straight into the Excel master.</p>
+      <ul class="ex-features">
+        <li>Per-group capture forms</li>
+        <li>Live feed-stock tracking and ration calculator</li>
+        <li>Excel master export, formulas intact</li>
+      </ul>
+      <p class="ex-for">Example for: <a href="apps.html#packages">Data Capture App</a> · <a href="apps.html#packages">Trial Capture Kit</a></p>
+      <div class="ex-meta">
+        <a class="ex-btn" href="feedalot-worker/">
+          Try the FeedAlot app
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="ex-note">Opens on your phone. Add it to your Home Screen to install</span>
+      </div>
+    </div>
+    <div class="shots">
+      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/feedalot-1.jpg" alt="FeedAlot weighing and FAMACHA capture" loading="lazy" onerror="this.remove()"><figcaption>Weighing &amp; FAMACHA</figcaption></figure>
+      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/feedalot-2.jpg" alt="FeedAlot feed stock tracking" loading="lazy" onerror="this.remove()"><figcaption>Feed stock levels</figcaption></figure>
+      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/feedalot-3.jpg" alt="FeedAlot Excel master export" loading="lazy" onerror="this.remove()"><figcaption>Excel master</figcaption></figure>
+      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><video src="images/examples/feedalot-demo.mp4" muted playsinline controls preload="metadata" onerror="this.remove()"></video><figcaption>Demo video</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ex-case" id="ex-analysis">
+    <div>
+      <div class="ex-tag"><span class="ex-tag-dot"></span>RESEARCH &amp; STUDENTS</div>
+      <h2>Analysis Pack</h2>
+      <p>Trial data cleaned, analysed and turned into publication-ready graphs, chapter by chapter. Statistical support only: you write your thesis.</p>
+      <ul class="ex-features">
+        <li>Data cleaning and checks</li>
+        <li>Statistics with a plain-language summary</li>
+        <li>Publication-ready graphs</li>
+      </ul>
+      <p class="ex-for">Example for: <a href="apps.html#packages">Analysis Pack</a></p>
+      <div class="ex-meta"><span class="ex-soon">Full example coming soon</span></div>
+    </div>
+    <div class="shots">
+      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/analysis-1.jpg" alt="Cleaned trial dataset" loading="lazy" onerror="this.remove()"><figcaption>Cleaned dataset</figcaption></figure>
+      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/analysis-2.jpg" alt="Statistics output" loading="lazy" onerror="this.remove()"><figcaption>Statistics output</figcaption></figure>
+      <figure class="shot"><div class="mock m-chart"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/analysis-3.jpg" alt="Publication-ready graph" loading="lazy" onerror="this.remove()"><figcaption>Publication graph</figcaption></figure>
+      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><video src="images/examples/analysis-demo.mp4" muted playsinline controls preload="metadata" onerror="this.remove()"></video><figcaption>Walkthrough video</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ex-case" id="ex-servers">
+    <div>
+      <div class="ex-tag"><span class="ex-tag-dot"></span>SERVERS</div>
+      <h2>Server Setup &amp; Hosting</h2>
+      <p>A safe home for your master: server, domain, SSL and automatic backups, then kept updated and running every month.</p>
+      <ul class="ex-features">
+        <li>Your own domain with SSL</li>
+        <li>Scheduled backups you can restore</li>
+        <li>Updates and uptime handled for you</li>
+      </ul>
+      <p class="ex-for">Example for: <a href="apps.html#packages">Server Setup</a> · <a href="apps.html#packages">Managed Hosting &amp; Backup</a></p>
+      <div class="ex-meta"><span class="ex-soon">Full example coming soon</span></div>
+    </div>
+    <div class="shots">
+      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/servers-1.jpg" alt="Server dashboard" loading="lazy" onerror="this.remove()"><figcaption>Server dashboard</figcaption></figure>
+      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/servers-2.jpg" alt="Backup schedule" loading="lazy" onerror="this.remove()"><figcaption>Backup schedule</figcaption></figure>
+      <figure class="shot"><div class="mock m-chart"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/servers-3.jpg" alt="Uptime report" loading="lazy" onerror="this.remove()"><figcaption>Uptime report</figcaption></figure>
+      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><video src="images/examples/servers-demo.mp4" muted playsinline controls preload="metadata" onerror="this.remove()"></video><figcaption>Walkthrough video</figcaption></figure>
+    </div>
+  </section>
 
 </div>
+
 
 <footer class="site-footer">
   <div class="footer-inner">
