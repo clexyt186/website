@@ -1,7 +1,7 @@
 /* CLEXYT Service Worker — v2 */
 'use strict';
 
-const CACHE = 'clexyt-v2';
+const CACHE = 'clexyt-v3';   // bump whenever style.css / script.js / index.html change
 
 // Pages to pre-cache so they work offline
 const PRECACHE = [
