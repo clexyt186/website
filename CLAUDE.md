@@ -36,8 +36,18 @@ Static site (HTML/CSS/JS, no build step). Work happens on branch `site-refresh`;
 ## Follow-up (done 2026-11-27)
 All six fixes are done and committed (not pushed): theme B fixed on the 7 themed pages, `--muted` at 55% (AA), visible em dashes removed, sw.js cache `clexyt-v3`, "Our Work page" wording, unused counter CSS removed, theme-dev.js deleted.
 
+## Round 2 (done 2026-11-27, owner-approved, not pushed)
+- Bank on booking + services: Standard Bank.
+- "Our Work" renamed to "See the Apps".
+- Nav split by side. Photo pages (photography, booking): CLEXYT logo, Photography / Portfolio / Contact / Book Now. Tech pages (apps, consulting, services, examples): CLEVITA logo, Apps & Systems / Agri & Research / See the Apps / Contact / Book consultation (WhatsApp). Homepage, contact and games keep the full menu.
+- UP Faculty of Engineering credit removed everywhere (owner's request).
+- examples.html: one section per package with screenshot/video placeholders that swap to real files in images/examples/ (see the README there). Every apps.html card has a "See example" link.
+- booking.html: the owner OK'd visual and wording changes (amber, clearer steps). Its `<script>` is still untouched. The photography "Book This Session" links were fixed so each pre-selects the right package.
+- Homepage panels: frosted text box. Mobile pass checked all 8 pages at 390px.
+- To preview at phone width without a server: load pages in 390px iframes and screenshot them with headless Edge (a headless window can't go below about 500px).
+
 ## Still open (owner's call)
-- booking.html and games.html have no `data-theme`, so they still use the old cyan look. Em dashes remain on booking.html.
+- games.html has no `data-theme`, so it still uses the old cyan look.
 - Em dashes remain in the soil-testing and quote-generator text on services.html (383-475, 575, 755-824). services.html:755 splits the option text on the em dash, so 444-445 and 755 have to change together.
 - The contact.html footer email differs from the other pages.
 - Bump the sw.js `CACHE` name whenever style.css, script.js or index.html change.
