@@ -46,6 +46,12 @@ All six fixes are done and committed (not pushed): theme B fixed on the 7 themed
 - Homepage panels: frosted text box. Mobile pass checked all 8 pages at 390px.
 - To preview at phone width without a server: load pages in 390px iframes and screenshot them with headless Edge (a headless window can't go below about 500px).
 
+## Round 3 (2026-11-28, not pushed)
+- push.py: builds images/examples/manifest.json from the drop folders, runs update_gallery.py, shows changes, asks y/n, commits, pushes main (if on site-refresh it fast-forwards main first).
+- Media drop folders: images/examples/{eggsact,feedalot,analysis,servers}/. examples.html shows those files shuffled, with a full-screen viewer; mock screens stay until a folder has files. The file name becomes the caption.
+- Demos (sample data, clearly marked DEMO): demos/analysis/ (ANOVA + Tukey computed in the browser; open on a step with #step1..#step5) and demos/servers/ (simulated dashboard). Linked from examples.html.
+- .gitignore keeps `*-OLD-*` backup folders out. _headers: no-cache for eggsact-worker/sw.js and the examples manifest.
+
 ## Still open (owner's call)
 - games.html has no `data-theme`, so it still uses the old cyan look.
 - Em dashes remain in the soil-testing and quote-generator text on services.html (383-475, 575, 755-824). services.html:755 splits the option text on the em dash, so 444-445 and 755 have to change together.
