@@ -210,12 +210,14 @@
   EG.syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(() => EG.sync().catch(() => {}), 1500); };
 
   EG.sync = async (verbose) => {
-    if (syncing || !EG.api.session) return null;
+    const open = !EG.api.session && EG.state && EG.state.person && EG.state.person.open;
+    if (syncing || (!EG.api.session && !open)) return null;
     syncing = true;
     let sent = 0, refused = 0;
     const warnings = [];
     try {
-      const all = (await EG.local.all("outbox")).filter((r) => r.status === "pending");
+      // the open farm tablet only sends what was captured on its open tabs; a worker's own entries wait for their login
+      const all = (await EG.local.all("outbox")).filter((r) => r.status === "pending" && (!open || r.open));
       for (let i = 0; i < all.length; i += 200) {
         const batch = all.slice(i, i + 200);
         const out = await EG.api.post("/api/sync", {
@@ -234,7 +236,7 @@
       }
       if (warnings.length) EG.flash(warnings.length === 1 ? warnings[0] : `${warnings.length} readings replaced earlier ones - e.g. ${warnings[0]}`, "warn");
       await EG.syncPunches();
-      if (EG.syncNotes) await EG.syncNotes();
+      if (EG.syncNotes && !open) await EG.syncNotes();
       localStorage.setItem("eg_last_sync", String(Math.floor(Date.now() / 1000)));
       // keep synced entries 14 days so "My entries" still shows them
       const cutoff = Date.now() / 1000 - 14 * 86400;
@@ -255,7 +257,7 @@
 
   EG.updateSyncChip = async () => {
     const chip = EG.$("#sync-chip"); if (!chip) return;
-    if (!EG.api.session) { chip.classList.add("hidden"); return; }
+    if (!EG.api.session && !(EG.state && EG.state.person && EG.state.person.open)) { chip.classList.add("hidden"); return; }
     const n = await EG.pendingCount();
     chip.classList.remove("hidden");
     chip.className = "chip " + (n ? "warn" : "ok");

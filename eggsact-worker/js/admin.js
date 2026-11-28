@@ -404,7 +404,26 @@
   ADMIN.devices = async (main) => {
     main.innerHTML = `<div class="page-head"><div><h1>Devices</h1><p class="muted">Every phone and tablet that uses this farm server.
       Make one device <strong>the farm tablet</strong>: it opens on the sign in / sign out screen and shows everyone's names to log in.
-      Block a lost phone here straight away.</p></div><button class="btn primary" id="dv-add">Add a phone</button></div><div id="dv"></div>`;
+      Block a lost phone here straight away.</p></div><button class="btn primary" id="dv-add">Add a phone</button></div><div id="dv"></div>
+      <div class="card" id="dv-open"></div>`;
+    // what the farm tablet shows to anyone, without a PIN
+    const openCard = () => {
+      const c = EG.state.config, on = new Set(c.trial.tablet_open || []);
+      const opts = [["summary", "Summary, Gert's graphs and checks"], ["tasks", "Today's tasks (read-only)"], ["notifications", "Notifications"]]
+        .concat(c.tabs.filter((x) => x.enabled).map((x) => [x.id, "Capture: " + x.label]));
+      $("#dv-open").innerHTML = `<h2>Farm tablet: open to everyone</h2>
+        <p class="muted">With nobody logged in, the farm tablet shows sign in / sign out plus what you tick here. Entries on an open tab are saved as
+          "the farm tablet". Everything else (pen data, exports, admin) needs a name and PIN, so every entry says who captured it.</p>
+        <div class="grid three" style="gap:.4rem">${opts.map(([id, label]) => `<label class="opt-check"><input type="checkbox" data-open="${esc(id)}" ${on.has(id) ? "checked" : ""}> ${esc(label)}</label>`).join("")}</div>
+        <button class="btn primary" id="dv-open-save" style="margin-top:.8rem">Save</button>`;
+      $("#dv-open-save").onclick = async () => {
+        try {
+          const r = await EG.api.post("/api/admin/trial", { tablet_open: $$("[data-open]").filter((x) => x.checked).map((x) => x.dataset.open) });
+          EG.state.config = r.config; await EG.saveConfigCache(); EG.flash("Saved - the farm tablet picks it up straight away.");
+        } catch (e) { EG.flash(e.message, "bad"); }
+      };
+    };
+    openCard();
     const load = async () => {
       const r = await EG.api.get("/api/admin/devices");
       const me = EG.api.clv.state.deviceId;

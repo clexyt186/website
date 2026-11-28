@@ -327,12 +327,12 @@
     const one = (res, notes, title, unit, dp) => !res ? `<div class="card"><h3>${esc(title)}</h3>${notes.map((n) => `<p class="muted">${esc(n)}</p>`).join("")}</div>` : `
       <div class="card"><h3>${esc(title)} <span class="dim">${esc(unit)}</span></h3>
         <div class="grid two" style="gap:1rem"><div>${EG.hbarChart(res.table.map((r, i) => ({ label: r.trt, value: r.mean, color: EG.palette(i) })))}</div>
-        <div class="table-wrap"><table><thead><tr><th>TRT</th><th class="num">Mean</th><th>Tukey</th><th class="num">CV %</th><th class="num">Pens</th></tr></thead><tbody>
-          ${res.table.map((r) => `<tr><td>${esc(r.trt)}</td><td class="num">${fmt(r.mean, dp)}</td><td><strong>${esc(r.letters)}</strong></td><td class="num">${fmt(r.cv, 2)}</td><td class="num">${r.n}</td></tr>`).join("")}
-          <tr><td>SEM</td><td class="num">${fmt(res.sem, 2)}</td><td colspan="3"></td></tr>
-          <tr><td>P (TRT)</td><td class="num ${res.p_trt < 0.05 ? "high" : ""}">${esc(res.p_trt_text)}</td><td colspan="3"></td></tr>
-          <tr><td>P (Block)</td><td class="num">${esc(res.p_block_text)}</td><td colspan="3"></td></tr>
-          <tr><td>CV (%, model)</td><td class="num">${fmt(res.cv_model, 2)}</td><td colspan="3"></td></tr></tbody></table></div></div>
+        <div class="table-wrap"><table><thead><tr><th>TRT</th><th class="num">Mean</th><th>Tukey</th><th class="num">Min</th><th class="num">Max</th><th class="num">CV %</th><th class="num">Pens</th></tr></thead><tbody>
+          ${res.table.map((r) => `<tr><td>${esc(r.trt)}</td><td class="num">${fmt(r.mean, dp)}</td><td><strong>${esc(r.letters)}</strong></td><td class="num">${fmt(r.min, dp)}</td><td class="num">${fmt(r.max, dp)}</td><td class="num">${fmt(r.cv, 2)}</td><td class="num">${r.n}</td></tr>`).join("")}
+          <tr><td>SEM</td><td class="num">${fmt(res.sem, 2)}</td><td colspan="5"></td></tr>
+          <tr><td>P (TRT)</td><td class="num ${res.p_trt < 0.05 ? "high" : ""}">${esc(res.p_trt_text)}</td><td colspan="5"></td></tr>
+          <tr><td>P (Block)</td><td class="num">${esc(res.p_block_text)}</td><td colspan="5"></td></tr>
+          <tr><td>CV (%, model)</td><td class="num">${fmt(res.cv_model, 2)}</td><td colspan="5"></td></tr></tbody></table></div></div>
         ${notes.map((n) => `<p class="muted">${esc(n)}</p>`).join("")}</div>`;
     return `<h2 style="margin-top:1.4rem">Gert's statistics</h2>
       <p class="muted small">Randomised block model (value = TRT + Block), one value per pen from the last feed check and the last weighing in the period.

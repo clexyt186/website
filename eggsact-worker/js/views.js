@@ -26,24 +26,38 @@
     const refused = outbox.filter((r) => r.status === "refused");
     const last = Number(localStorage.getItem("eg_last_sync") || 0);
     main.innerHTML = `
-      <div class="page-head"><div><h1>Hello, ${esc(p.name)}</h1>
+      <div class="page-head"><div><h1>${p.open ? esc(cfg().trial.house) : "Hello, " + esc(p.name)}</h1>
         <p class="muted">${EG.niceDate(EG.today())} · Week ${weekOf(EG.today())} · ${esc(cfg().trial.house)} · ${cfg().trial.pens} pens</p></div></div>
-      <div class="grid two">
-        <div class="card accent">
+      <div class="grid two ${p.open ? "open-board" : ""}">
+        ${p.open ? `<div class="card accent"><h2>Farm tablet</h2>
+          <p class="muted">Sign in and out for work here. To capture pen data, log in with your name and PIN - then every entry shows who captured it.</p>
+          <a class="btn primary big" href="#/attendance">Sign in / Sign out</a>
+          <a class="btn big" href="#/login" style="margin-top:.6rem">Log in to capture</a></div>` : `<div class="card accent">
           <h2>Sync</h2>
           <p class="muted">${pending ? `<strong style="color:var(--amber)">${pending}</strong> waiting to go to the farm server.` : "Everything on this device is on the farm server."}
           ${last ? `<br>Last sync ${EG.dateTime(last)}.` : ""}</p>
           <button class="btn primary" id="sync-now">Sync now</button>
-        </div>
+        </div>`}
         <div class="card" id="home-tasks"><h2>Today's tasks</h2><p class="dim">Loading…</p></div>
       </div>
+      ${p.open && EG.canDo("summary") ? `<div id="home-kpis"></div>` : ""}
       ${refused.length ? `<div class="card"><h2>Entries the server refused</h2>
         ${refused.map((r) => `<div class="list-item"><div class="grow"><strong>${esc(tabById(r.kind)?.label || r.kind)}</strong> · ${esc(r.date)}${r.pen ? " · pen " + r.pen : ""}${r.sample ? " · " + esc(r.sample) : ""}
         <div class="small" style="color:var(--red)">${esc(r.error)}</div></div><button class="btn small danger" data-drop="${r.uid}">Remove</button></div>`).join("")}</div>` : ""}
       <h2 style="margin-top:1.4rem">Capture</h2>
       <div class="grid three">${tabs.map((t) => `<a class="tile" href="#/capture/${t.id}"><strong>${esc(t.label)}</strong>
         <span>${t.per === "day" ? "Once a day" : t.per === "pen" ? "Per pen" : "Per pen, per " + esc((t.sample_label || "sample").toLowerCase())} · ${t.fields.filter((f) => !f.hidden).length} fields</span></a>`).join("")}</div>`;
-    $("#sync-now").onclick = () => EG.sync(true).then(() => EG.route()).catch(() => {});
+    if ($("#sync-now")) $("#sync-now").onclick = () => EG.sync(true).then(() => EG.route()).catch(() => {});
+    if ($("#home-kpis")) {   // the open farm tablet: last 7 days at a glance
+      try {
+        const s = await EG.api.get(`/api/summary?from=${EG.addDays(EG.today(), -6)}&to=${EG.today()}`);
+        const o = s.overall;
+        $("#home-kpis").innerHTML = `<h2 style="margin-top:1.4rem">Last 7 days</h2><div class="grid kpis">
+          ${kpi("Laying rate", o.hd_pct, "%")}${kpi("Eggs collected", o.eggs, "", "", 0)}${kpi("Egg weight", o.egg_weight, "g")}
+          ${kpi("Feed intake", o.adfi, "g/bird/day")}${kpi("FCR", o.fcr_g_g, "g/g", "", 3)}${kpi("Deaths", o.deaths, "", "", 0)}</div>
+          <p><a href="#/summary">Full summary and Gert's graphs →</a></p>`;
+      } catch (e) { $("#home-kpis").innerHTML = ""; }
+    }
     $$("[data-drop]").forEach((b) => b.onclick = async () => { await EG.local.del("outbox", b.dataset.drop); EG.route(); });
     if (EG.canDo("tasks") || p.is_admin) {
       try {
@@ -195,7 +209,7 @@
         if (v !== "") data[f.id] = f.type === "text" ? v : Number(v);
       }
       if (!Object.keys(data).length) { EG.flash("Nothing filled in.", "bad"); return; }
-      const rec = { kind: tid, date: dateInput.value, data, captured_by: EG.state.person.name };
+      const rec = { kind: tid, date: dateInput.value, data, captured_by: EG.state.person.name, ...(EG.state.person.open ? { open: true } : {}) };
       if (!rec.date) { EG.flash("Pick a date.", "bad"); return; }
       if (penInput) {
         rec.pen = Number(penInput.value);
@@ -537,7 +551,7 @@
   EG.views.tasks = async (main) => {
     let day = sessionStorage.getItem("eg_task_day") || EG.today();
     main.innerHTML = `<div class="page-head"><div><h1>Tasks</h1><p class="muted">What needs doing, day by day.</p></div>
-      <div class="row"><button class="btn" id="t-prev">‹</button><input type="date" id="t-day" value="${day}" style="width:auto"><button class="btn" id="t-next">›</button><button class="btn" id="t-today">Today</button></div></div>
+      <div class="row"><button class="btn" id="t-prev">‹</button><input type="date" id="t-day" value="${day}" style="width:auto"><button class="btn" id="t-next">›</button><button class="btn" id="t-today">Today</button>${EG.state.person && !EG.state.person.open ? `<button class="btn" id="t-xl">Download</button>` : ""}</div></div>
       <div class="card"><h2 id="t-title"></h2><div id="t-list"></div></div><div class="card"><h2>Next 7 days</h2><div id="t-week"></div></div>`;
     const load = async () => {
       sessionStorage.setItem("eg_task_day", day);
@@ -553,6 +567,10 @@
     $("#t-prev").onclick = () => { day = EG.addDays(day, -1); load(); };
     $("#t-next").onclick = () => { day = EG.addDays(day, 1); load(); };
     $("#t-today").onclick = () => { day = EG.today(); load(); };
+    if ($("#t-xl")) $("#t-xl").onclick = async () => {   // anyone: their own shifts + tasks (admin: everyone's)
+      try { const f = await EG.api.request("GET", `/api/my/schedule.xlsx?from=${day}&to=${EG.addDays(day, 30)}`, { blob: true }); EG.download(f.blob, f.filename); }
+      catch (e) { EG.flash(e.message, "bad"); }
+    };
     $("#t-day").onchange = () => { day = $("#t-day").value || EG.today(); load(); };
     load();
   };
@@ -581,7 +599,7 @@
   EG.views.attendance = async (main) => {
     const people = EG.state.people || [];
     main.innerHTML = `<div class="page-head"><div><h1>Sign in / Sign out</h1><p class="muted">Tap your name, look at the camera, enter your PIN.</p></div>
-      <div class="row"><span class="chip" id="clock"></span>${EG.state.person ? "" : `<a class="btn" href="#/login">Back to login</a>`}</div></div>
+      <div class="row"><span class="chip" id="clock"></span>${EG.state.person && !EG.state.person.open ? "" : EG.openTablet && EG.openTablet() ? `<a class="btn" href="#/home">Back</a>` : `<a class="btn" href="#/login">Back to login</a>`}</div></div>
       <div class="grid two"><div class="card"><h2>Everyone</h2><div class="people" id="att-people">
         ${people.map((p) => `<button class="person-btn" data-pid="${p.id}">${esc(p.name)}<small id="in-${p.id}"></small></button>`).join("")}</div></div>
       <div class="card"><h2>Signed in now</h2><div id="att-board"><p class="dim">Loading…</p></div></div></div>`;

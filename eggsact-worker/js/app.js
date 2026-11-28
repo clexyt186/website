@@ -49,11 +49,20 @@
     try { const b = await EG.api.get("/api/bootstrap"); EG.state.people = b.people; EG.state.config = b.config; await EG.saveConfigCache(); } catch (e) { /* offline */ }
   };
 
+  /** On the farm tablet with nobody logged in: summary, today's tasks, sign in/out and the open tabs
+   *  stay on screen. Anything else needs a name + PIN (so every entry says who captured it). */
+  EG.openTablet = () => {
+    const d = EG.state.device, c = EG.state.config;
+    if (EG.isDemo() || EG.api.session || !d || d.mode !== "tablet" || !c) return null;
+    const perms = (c.trial.tablet_open || []).filter((x) => !["export", "import", "data", "edit_birds"].includes(x));
+    return { id: null, name: d.name || "Farm tablet", is_admin: false, perms, open: true };
+  };
+
   // ------------------------------------------------------------ top bar + nav
   EG.renderTop = () => {
     $("#brand-house").textContent = EG.state.config ? `${EG.state.config.trial.house} · ${EG.state.config.trial.trial_id}` : "";
     const who = $("#who-chip");
-    if (EG.state.person) { who.classList.remove("hidden"); who.innerHTML = `${esc(EG.state.person.name)}${EG.state.person.is_admin ? " · admin" : ""}`; }
+    if (EG.state.person) { who.classList.remove("hidden"); who.innerHTML = EG.state.person.open ? "Farm tablet · nobody logged in" : `${esc(EG.state.person.name)}${EG.state.person.is_admin ? " · admin" : ""}`; }
     else who.classList.add("hidden");
   };
   const setNet = () => {
@@ -72,7 +81,8 @@
     h += `<div class="group">Capture</div>` + EG.visibleTabs().map((t) => link("#/capture/" + t.id, t.icon || "table", t.label)).join("");
     h += `<div class="group">Farm</div>`;
     if (EG.canDo("summary")) h += link("#/summary", "chart", "Summary") + link("#/graphs", "chart", "Graphs & checks");
-    h += link("#/data", "table", "Data");
+    if (!p.open) h += link("#/data", "table", "Data");
+    if (!p.open) h += link("#/my", "clock", "My schedule");
     if (EG.canDo("import")) h += link("#/import", "upload", "Import Excel");
     if (EG.canDo("export")) h += link("#/export", "download", "Export");
     if (EG.canDo("tasks") || p.is_admin) h += link("#/tasks", "tasks", "Tasks");
@@ -83,7 +93,8 @@
       h += `<div class="group">Admin</div>` + link("#/admin", "shield", "Admin home");
       h += EG.adminSections.map(([id, t]) => link("#/admin/" + id, { people: "shield", roster: "clock", tasks: "tasks", hours: "clock", fields: "table", trial: "egg", devices: "device", server: "shield", notice: "bell" }[id], t)).join("");
     }
-    h += `<div class="group">This device</div>` + link("#/device", "device", "Device & CLEVITA") + link("#/logout", "out", "Log out");
+    h += `<div class="group">This device</div>` + link("#/device", "device", "Device & CLEVITA") +
+      (p.open ? link("#/login", "shield", "Log in (name + PIN)") : link("#/logout", "out", "Log out"));
     nav.innerHTML = h;
     markNav();
     EG.updateNavBadges();
@@ -93,7 +104,7 @@
     $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.href === cur));
   }
   EG.updateNavBadges = async () => {
-    const b = $("#nav-unread"); if (!b || !EG.api.session) return;
+    const b = $("#nav-unread"); if (!b || (!EG.api.session && !(EG.state.person && EG.state.person.open))) return;
     try { const r = await EG.api.get("/api/notifications"); b.textContent = r.unread; b.classList.toggle("hidden", !r.unread); } catch (e) { /* offline */ }
   };
 
@@ -107,8 +118,17 @@
     if (st !== "approved") return joinScreen(main);
     if (!EG.state.config) return main.innerHTML = `<div class="center-box card"><h2>Can't reach the farm server</h2><p class="muted">This device is approved, but it needs to reach the farm server once to load the trial. Check the internet and try again.</p><button class="btn primary" onclick="location.reload()">Try again</button></div>`;
     if (page === "device") return deviceScreen(main);
-    if (page === "attendance" && !EG.state.person) return EG.views.attendance(main);
-    if (!EG.state.person) return EG.state.needsFirstAdmin ? firstAdminScreen(main) : loginScreen(main);
+    if (page === "attendance" && (!EG.state.person || EG.state.person.open)) return EG.views.attendance(main);
+    if (!EG.state.person || EG.state.person.open) {
+      const open = !EG.state.needsFirstAdmin && page !== "login" && EG.openTablet();
+      if (!open) { EG.state.person = null; return EG.state.needsFirstAdmin ? firstAdminScreen(main) : loginScreen(main); }
+      if (!EG.state.person) { EG.state.person = open; EG.renderTop(); EG.renderNav(); EG.updateSyncChip(); }
+      if (["admin", "export", "import", "data", "notes", "my", "logout"].includes(page)) {
+        main.innerHTML = `<div class="center-box card"><h2>Log in for this</h2><p class="muted">On the farm tablet this needs your name and PIN.</p>
+          <a class="btn primary big" href="#/login">Log in</a></div>`;
+        return;
+      }
+    }
     if (page === "logout") return EG.isDemo() ? EG.demo.stop() : logout();
     if (page === "login") { location.hash = "#/home"; return; }
     markNav();
@@ -284,7 +304,7 @@
   EG.onLoggedOut = () => {
     EG.api.setSession(""); EG.state.person = null; localStorage.removeItem("eg_person");
     EG.renderTop(); EG.renderNav(); EG.updateSyncChip();
-    location.hash = "#/login"; EG.route();
+    location.hash = EG.openTablet() ? "#/home" : "#/login"; EG.route();
   };
 
   // ------------------------------------------------------------ this device
@@ -367,6 +387,8 @@
 
     // background jobs
     setInterval(() => { if (EG.online()) { EG.sync().catch(() => {}); if (!EG.api.session) EG.syncPunches().catch(() => {}); } }, 60000);
+    // the open farm tablet: keep the summary and today's tasks fresh
+    setInterval(() => { const p = EG.state.person; if (p && p.open && EG.online() && ["", "#/home", "#/summary"].includes(location.hash)) EG.route(); }, 10 * 60000);
     setInterval(() => { if (EG.online()) clv.refresh().catch(() => {}); }, 10 * 60000);
     setInterval(() => { if (EG.online() && EG.api.session) { EG.refreshConfig(); EG.updateNavBadges(); } }, 5 * 60000);
     // shared farm tablet: log the person out after a few idle minutes
@@ -374,7 +396,7 @@
     ["pointerdown", "keydown"].forEach((ev) => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
     setInterval(() => {
       const d = EG.state.device;
-      if (d && d.mode === "tablet" && EG.state.person && Date.now() - lastAct > (EG.state.idleMinutes || 5) * 60000) {
+      if (d && d.mode === "tablet" && EG.state.person && !EG.state.person.open && Date.now() - lastAct > (EG.state.idleMinutes || 5) * 60000) {
         EG.flash("Logged out after a few idle minutes (shared tablet).", "warn"); EG.onLoggedOut();
       }
     }, 30000);

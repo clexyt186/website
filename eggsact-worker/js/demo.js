@@ -67,7 +67,19 @@
       }
       if (p === "/api/notes") return { rows: [...demoNotes, ...(misc.notes || [])].filter((n) => !a("pen") || String(n.pen || "") === a("pen")) };
       if (p === "/api/tasks") return { rows: misc.tasks.filter((t) => t.date >= (a("from") || misc.today) && t.date <= (a("to") || misc.today)) };
-      if (p === "/api/notifications") return { rows: misc.notifications, unread: misc.notifications.filter((n) => !n.seen).length };
+      if (p === "/api/notifications") {
+        // the demo admin's own day, like a worker sees it at the top of Notifications
+        const mine = [0, 1].map((i) => { const d = EG.addDays(misc.today, i);
+          return { date: d, when: i ? "Tomorrow" : "Today", shifts: misc.roster.filter((r) => r.date === d).slice(0, 1).map((r) => ({ start: r.start, end: r.end, note: r.note })),
+            tasks: misc.tasks.filter((t) => t.date === d).map((t) => ({ time: t.time, title: t.title, done_by: t.done_by })) }; })
+          .filter((m) => m.shifts.length || m.tasks.length);
+        return { rows: misc.notifications, unread: misc.notifications.filter((n) => !n.seen).length, mine, push: false };
+      }
+      if (p === "/api/my/schedule") {
+        const f = a("from") || misc.today, t2 = a("to") || EG.addDays(misc.today, 30);
+        return { shifts: misc.roster.filter((r) => r.date >= f && r.date <= t2), tasks: misc.tasks.filter((x) => x.date >= f && x.date <= t2), name: "Demo admin", everyone: true };
+      }
+      if (p === "/api/my/schedule.xlsx") throw new EG.ApiError("The demo doesn't make this file. On the farm server everyone can download their own schedule.", 400);
       if (p === "/api/roster") return { rows: misc.roster.filter((r) => r.date >= (a("from") || misc.today) && r.date <= (a("to") || misc.today)) };
       if (p === "/api/attendance") return { rows: misc.attendance.filter((r) => r.date >= (a("from") || misc.today) && r.date <= (a("to") || misc.today)) };
       if (p === "/api/attendance/board") return { signed_in: misc.attendance.filter((r) => r.date === misc.today && !r.sign_out).map((r) => ({ id: r.person_id, name: r.name, sign_in: r.sign_in })) };

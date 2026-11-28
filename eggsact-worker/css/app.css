@@ -394,3 +394,17 @@ input[type=search], select, textarea { font-size: max(16px, 1rem); }
 
 /* big PC screens: use the room */
 @media (min-width: 1600px) { main { max-width: 1500px; } }
+
+/* open farm tablet: the day's board is read-only (ticking a job off needs a login) */
+.open-board .list-item label.check { display: none; }
+.open-board .btn.big { display: flex; }
+/* phone notifications / install banner / my schedule */
+.install-bar { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; border-color: var(--green-deep); }
+.install-bar > div { flex: 1 1 240px; }
+.mine-day { border-left: 4px solid var(--green); }
+.status-note { border-left: 4px solid #3b82c4; }
+.note-row.warning { border-left: 4px solid var(--amber); }
+.note-row.alarm { border-left: 4px solid var(--red); }
+.pre { white-space: pre-line; }
+.opt-check { display: flex; align-items: center; gap: .6rem; cursor: pointer; margin: 0; padding: .45rem .2rem; color: var(--text); }
+.opt-check input { width: 1.25rem; height: 1.25rem; flex: none; }
