@@ -78,6 +78,44 @@
   const memo = (tid) => JSON.parse(sessionStorage.getItem("eg_cap_" + tid) || "{}");
   const setMemo = (tid, v) => sessionStorage.setItem("eg_cap_" + tid, JSON.stringify(v));
 
+  // ---- "sure?" before saving a value far from what's normal for that pen (farm server's /api/checks/typical)
+  const typicalCache = new Map();
+  function typicalFor(pen, date) {
+    if (EG.isDemo() || !pen) return Promise.resolve(null);
+    const key = pen + "|" + date;
+    if (!typicalCache.has(key)) {
+      typicalCache.set(key, EG.api.get(`/api/checks/typical?pen=${pen}&date=${date}`).catch(() => { typicalCache.delete(key); return null; }));
+    }
+    // never hold the worker up: no answer within 2.5 s (offline, slow link) = no extra check
+    return Promise.race([typicalCache.get(key), new Promise((r) => setTimeout(() => r(null), 2500))]);
+  }
+  async function oddValues(tid, rec) {
+    if (!["eggs", "bodyweight", "mortality"].includes(tid) || !rec.pen) return [];
+    const t = await typicalFor(rec.pen, rec.date);
+    if (!t) return [];
+    const d = rec.data, out = [], pct = (v, ref) => Math.round((v - ref) / ref * 100);
+    if (tid === "eggs") {
+      if (t.live_birds !== null && t.live_birds !== undefined && d.eggs > t.live_birds) out.push(`Pen ${rec.pen} has ${t.live_birds} hens alive, but ${d.eggs} eggs are typed in.`);
+      if (d.ew_n && d.ew_total && t.egg_weight) {
+        const per = d.ew_total / d.ew_n, p = pct(per, t.egg_weight);
+        if (Math.abs(p) >= 15) out.push(`Average egg weight ${fmt(per, 1)} g is ${Math.abs(p)} % ${p > 0 ? "above" : "below"} pen ${rec.pen}'s usual (${fmt(t.egg_weight, 1)} g) - check the total and the number weighed.`);
+      }
+    }
+    if (tid === "bodyweight" && d.weight) {
+      if (t.bw_last) {
+        const p = pct(d.weight, t.bw_last);
+        if (Math.abs(p) >= 25) out.push(`${fmt(d.weight, 0)} g is ${Math.abs(p)} % ${p > 0 ? "above" : "below"} pen ${rec.pen}'s last weighing (${fmt(t.bw_last, 0)} g per hen on ${t.bw_last_date}).`);
+      } else if (t.bw_trt) {
+        const p = pct(d.weight, t.bw_trt);
+        if (Math.abs(p) >= 30) out.push(`${fmt(d.weight, 0)} g is ${Math.abs(p)} % ${p > 0 ? "above" : "below"} the usual hen in ${t.trt} (${fmt(t.bw_trt, 0)} g).`);
+      }
+    }
+    if (tid === "mortality" && d.count && t.live_birds !== null && t.live_birds !== undefined && d.count > t.live_birds) {
+      out.push(`Pen ${rec.pen} only has ${t.live_birds} birds alive, but ${d.count} are entered as dead.`);
+    }
+    return out;
+  }
+
   EG.views.capture = async (main, tid) => {
     const tab = tabById(tid);
     if (!tab || !tab.enabled || !EG.canDo(tid)) { main.innerHTML = `<div class="card"><p>You don't have access to this tab.</p></div>`; return; }
@@ -178,6 +216,7 @@
         : `<span class="chip bad">No pen ${esc(penInput.value)}</span>`;
       const eb = $("#edit-birds");
       if (eb) eb.onclick = () => editBirds(pen, showPen);
+      if (pen && ["eggs", "bodyweight", "mortality"].includes(tid)) typicalFor(pen.pen, dateInput.value);   // fetch ahead, so Save is instant
     };
     const remember = () => setMemo(tid, { date: dateInput.value, pen: penInput ? Number(penInput.value) : undefined,
       sample: sampleInput ? sampleInput.value : undefined, month: monthInput ? monthInput.value : undefined });
@@ -226,6 +265,8 @@
       const all = EG.derive(tab, { ...known, ...data });
       const out = [...fields, ...calcs].filter((f) => outside(f, all[f.id]));
       if (out.length && !(await EG.confirm(`Outside the limits: ${out.map((f) => `${f.label} = ${fmt(all[f.id], 3)}`).join(", ")}. Save anyway?`))) return;
+      const odd = await oddValues(tid, rec);
+      if (odd.length && !(await EG.confirm(`Please check: ${odd.join(" ")} Save anyway?`))) return;
       // the same egg, same month: the latest entry wins - but say so first
       const again = monthly ? fields.filter((f) => known[f.id] !== undefined && data[f.id] !== undefined && known[f.id] !== data[f.id]) : [];
       if (again.length && !(await EG.confirm(`Pen ${rec.pen} egg ${rec.sample} already has ${again.map((f) => `${f.label} ${fmt(known[f.id], 3)}`).join(", ")} for ${rec.month}. Replace with the new value${again.length > 1 ? "s" : ""}?`))) return;

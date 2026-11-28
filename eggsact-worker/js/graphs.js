@@ -153,6 +153,7 @@
       .map((m) => `<option value="${m[0]}" ${m[0] === sel ? "selected" : ""}>${esc(m[1])}</option>`).join("")}</optgroup>`).join("");
     main.innerHTML = `
       <div class="page-head"><div><h1>Graphs & checks</h1><p class="muted">Compare any figure per pen or treatment, per day, per week or over the whole period. Pens and treatments that stand out are listed so you know what to check.</p></div></div>
+      <div id="g-checks"></div>
       <div class="card tight no-print g-controls"><div class="inline-fields">
         <div class="field"><label for="g-m1">Show</label><select id="g-m1">${opts(s.m1)}</select></div>
         <div class="field"><label for="g-m2">Compare with</label><select id="g-m2"><option value="">(nothing)</option>${opts(s.m2)}</select></div>
@@ -261,6 +262,92 @@
     }
 
     load();
+    EG.loadChecks($("#g-checks"));
+  };
+
+  // ---------------------------------------------------------------- Data checks (all figures, from the farm server)
+  const WHY = { treatment: "vs its treatment's pens", others: "vs the other treatments", previous: "vs its own last period",
+    model: "Gert's model", impossible: "impossible", deaths: "deaths", missing: "missing" };
+  const TAB_OF = { hd: "eggs", ew: "eggs", mass: "eggs", cracked: "eggs", dirty: "eggs", eggs: "eggs", adfi: "feed", fcr: "feed",
+    bw: "bodyweight", deaths: "mortality" };
+  const demoMarks = () => JSON.parse(sessionStorage.getItem("eg_demo_checks") || "{}");
+
+  /** the demo has no farm server: the same "stands out from its treatment" rule, worked out here */
+  async function demoChecks() {
+    const t = EG.state.config.trial, to = EG.today(), from = EG.addDays(to, -27) < t.start_date ? t.start_date : EG.addDays(to, -27);
+    const x = await EG.api.get(`/api/explore?from=${from}&to=${to}`);
+    const flags = [];
+    for (const mid of ["hd", "ew", "adfi", "bw", "cracked"]) {
+      for (const o of outliers(x, mid, "all").slice(0, 6)) {
+        const m = M[mid];
+        flags.push({ key: `${mid}|${o.kind}|${o.kind === "pen" ? o.what.replace("Pen ", "") : o.trt}|treatment`, metric: mid, label: m[1], unit: m[2], dp: m[3],
+          scope: o.kind, pen: o.kind === "pen" ? Number(o.what.replace("Pen ", "")) : null, trt: o.trt, why: o.kind === "pen" ? "treatment" : "others",
+          period: "last 4 weeks", from, to, value: o.v, ref: o.ref, diff_pct: o.ref ? (o.v - o.ref) / Math.abs(o.ref) * 100 : null, expire_days: 7, level: "warning",
+          text: `${o.what}: ${m[1].toLowerCase()} ${fmt(o.v, m[3])} ${m[2]}` });
+      }
+    }
+    const marks = demoMarks();
+    return { flags: flags.filter((f) => !marks[f.key]), checked: flags.filter((f) => marks[f.key]).map((f) => ({ ...f, checked: marks[f.key] })) };
+  }
+
+  EG.loadChecks = async (box) => {
+    if (!box) return;
+    box.innerHTML = `<div class="card"><h2>Data checks</h2><p class="dim">Looking for odd values…</p></div>`;
+    let r;
+    try {
+      r = EG.isDemo() ? await demoChecks() : await EG.api.get("/api/checks");
+      if (!r.flags) throw new Error("This farm server doesn't do data checks yet - restart it with the new version.");
+      await EG.local.setCache("checks", r);
+    } catch (e) {
+      r = await EG.local.getCache("checks");
+      if (!r) { box.innerHTML = `<div class="card"><h2>Data checks</h2><p class="muted">${esc(e.message)}</p></div>`; return; }
+    }
+    const can = EG.state.person && !EG.state.person.open;
+    const metrics = [...new Set(r.flags.map((f) => f.label))];
+    const sel = sessionStorage.getItem("eg_checks_m") || "";
+    const shown = r.flags.filter((f) => !sel || f.label === sel);
+    const num = (f, v) => (v === null || v === undefined ? "–" : fmt(v, f.dp));
+    const row = (f, i, done) => `<tr class="${f.level === "alarm" ? "chk-alarm" : ""}">
+        <td><strong>${f.scope === "pen" ? "Pen " + f.pen : esc(f.trt)}</strong></td><td>${f.scope === "pen" ? esc(f.trt || "") : "all pens"}</td>
+        <td>${esc(f.label)}</td><td class="small">${esc(f.period)}</td>
+        <td class="num"><strong>${num(f, f.value)}</strong> <span class="dim small">${esc(f.unit)}</span></td>
+        <td class="num">${f.why === "previous" ? "was " : ""}${num(f, f.ref)}</td>
+        <td class="num ${f.diff_pct > 0 ? "high" : f.diff_pct < 0 ? "low" : ""}">${f.diff_pct === null || f.diff_pct === undefined ? "" : (f.diff_pct > 0 ? "+" : "") + fmt(f.diff_pct, 0) + " %"}</td>
+        <td class="small">${esc(WHY[f.why] || f.why)}</td>
+        <td class="chk-act">${f.scope === "pen" && TAB_OF[f.metric] ? `<button class="btn small" data-open="${i}" data-set="${done ? "c" : "f"}">Open pen</button>` : ""}
+          ${can ? (done ? `<button class="btn small ghost" data-undo="${i}">Undo</button>` : `<button class="btn small" data-ok="${i}" title="Checked against the raw records - it's right">Checked ✓</button>`) : ""}</td></tr>`;
+    const head = `<thead><tr><th>Pen</th><th>TRT</th><th>Figure</th><th>Period</th><th class="num">Value</th><th class="num">Usual</th><th class="num">Diff</th><th>Why</th><th></th></tr></thead>`;
+    box.innerHTML = `<div class="card checks-card"><h2>Data checks <span class="badge ${r.flags.length ? "warning" : ""}">${r.flags.length}</span></h2>
+      <p class="muted small">Every figure, every pen: values far from the other pens of the same treatment, far from the pen's own last week or weighing,
+        far from Gert's model, or impossible (more eggs than hens, a pen with no count). Daily figures are checked over the last 7 days, feed and FCR over 4 weeks,
+        body weight per weighing. Laying rate, egg mass and FCR wait until a treatment is in lay (50 %). <strong>Open pen</strong> shows the raw entries; if they're right,
+        tap <strong>Checked ✓</strong> and it stays off this list${can ? "" : " (log in to mark checks)"}.</p>
+      ${metrics.length > 1 ? `<div class="seg chk-filter"><button class="btn small ${!sel ? "primary" : ""}" data-m="">All (${r.flags.length})</button>${metrics.map((m) =>
+        `<button class="btn small ${sel === m ? "primary" : ""}" data-m="${esc(m)}">${esc(m)} (${r.flags.filter((f) => f.label === m).length})</button>`).join("")}</div>` : ""}
+      ${shown.length ? `<div class="table-wrap" style="max-height:60vh"><table class="chk-table">${head}<tbody>${shown.map((f) => row(f, r.flags.indexOf(f), false)).join("")}</tbody></table></div>`
+        : `<p class="ok-text">Nothing looks odd${sel ? " for " + esc(sel.toLowerCase()) : ""}. 👍</p>`}
+      ${r.checked.length ? `<details style="margin-top:.8rem"><summary class="small" style="cursor:pointer">Already checked (${r.checked.length})</summary>
+        <div class="table-wrap"><table class="chk-table">${head}<tbody>${r.checked.map((f, i) => row(f, i, true).replace("</td></tr>",
+          `<div class="dim small">by ${esc(f.checked.by)}, ${EG.dateTime ? EG.dateTime(f.checked.at) : ""}</div></td></tr>`)).join("")}</tbody></table></div></details>` : ""}</div>`;
+    $$("[data-m]", box).forEach((b) => b.onclick = () => { sessionStorage.setItem("eg_checks_m", b.dataset.m); EG.loadChecks(box); });
+    const mark = async (f, undo) => {
+      try {
+        if (EG.isDemo()) {
+          const m = demoMarks();
+          if (undo) delete m[f.key]; else m[f.key] = { by: EG.state.person.name, at: Math.floor(Date.now() / 1000) };
+          sessionStorage.setItem("eg_demo_checks", JSON.stringify(m));
+        } else await EG.api.post("/api/checks/ok", { key: f.key, days: f.expire_days || 7, undo });
+        EG.flash(undo ? "Back on the list" : "Marked as checked"); EG.loadChecks(box);
+      } catch (e) { EG.flash(e.message, "bad"); }
+    };
+    $$("[data-ok]", box).forEach((b) => b.onclick = () => mark(r.flags[Number(b.dataset.ok)], false));
+    $$("[data-undo]", box).forEach((b) => b.onclick = () => mark(r.checked[Number(b.dataset.undo)], true));
+    $$("[data-open]", box).forEach((b) => b.onclick = () => {
+      const f = (b.dataset.set === "c" ? r.checked : r.flags)[Number(b.dataset.open)];
+      const back = f.metric === "bw" ? 0 : 6;
+      sessionStorage.setItem("eg_data", JSON.stringify({ kind: TAB_OF[f.metric], from: EG.addDays(f.from || f.to, -back), to: f.to, pen: String(f.pen) }));
+      location.hash = "#/data";
+    });
   };
 
   /** Everything in Gert's version file, on screen: BW Graph, FI Graph (per protein level),
@@ -305,16 +392,22 @@
         <details><summary class="small" style="cursor:pointer">Table</summary>${pivot(fi, trts, 2, "g/hen/day", all)}</details></div>`;
     }).join("") : `<div class="card"><h3>FI Graph</h3><p class="muted">No closed feed checks in this period.</p></div>`;
 
-    // Data Check - Gert's two charts: one bar per pen, labelled with its treatment
+    // Data Check - Gert's two charts: one bar per pen, labelled "P<pen> <trt>"; pens his model flags are red
+    const RED = "#e5484d";
+    const flagBw = new Set(((a.bw || {}).flagged || []).map((f) => f.pen)), flagFi = new Set(((a.fi || {}).flagged || []).map((f) => f.pen));
     const fiPens = dc.filter((r) => r.fi !== null && r.fi !== undefined);
     const bwPens = dc.filter((r) => r.bw_hen !== null && r.bw_hen !== undefined);
+    const lab = (r) => `P${r.pen} ${r.trt}`;
     const dcCharts = `<div class="grid charts">
-      <div class="card"><h3>Ave FI TRT/h/d <span class="dim">Data Check · every pen</span></h3>${fiPens.length ? bar(fiPens.map((r) => r.trt), fiPens.map((r) => r.fi), "g/hen/day", fiPens.map((r) => colOf(r.trt))) : `<p class="muted">No feed checks.</p>`}</div>
-      <div class="card"><h3>Hen BW Ave/TRT <span class="dim">Data Check · every pen</span></h3>${bwPens.length ? bar(bwPens.map((r) => r.trt), bwPens.map((r) => r.bw_hen), "g", bwPens.map((r) => colOf(r.trt))) : `<p class="muted">No body weights.</p>`}</div></div>`;
-    const dcTable = `<details class="card"><summary style="cursor:pointer;font-weight:600">Data Check - table (${dc.length} pens)</summary>
-      <div class="table-wrap" style="max-height:60vh"><table><thead><tr><th>Pen</th><th>TRT</th><th class="num">Block</th><th class="num">Fed g</th><th class="num">Left g</th><th class="num">Days</th><th class="num">FI g/h/d</th><th class="num">BW g/hen</th></tr></thead><tbody>
-      ${dc.map((r) => `<tr><td>${r.pen}</td><td>${esc(r.trt)}</td><td class="num">${r.block ?? ""}</td><td class="num">${fmt(r.fed_g, 0)}</td><td class="num">${fmt(r.left_g, 0)}</td>
-        <td class="num">${r.feed_days ?? ""}</td><td class="num">${fmt(r.fi, 2)}</td><td class="num">${fmt(r.bw_hen, 1)}</td></tr>`).join("")}</tbody></table></div></details>`;
+      <div class="card"><h3>Ave FI TRT/h/d <span class="dim">Data Check · every pen${flagFi.size ? ` · <span style="color:${RED}">red = check this pen</span>` : ""}</span></h3>${fiPens.length ? bar(fiPens.map(lab), fiPens.map((r) => r.fi), "g/hen/day", fiPens.map((r) => (flagFi.has(r.pen) ? RED : colOf(r.trt)))) : `<p class="muted">No feed checks.</p>`}</div>
+      <div class="card"><h3>Hen BW Ave/TRT <span class="dim">Data Check · every pen${flagBw.size ? ` · <span style="color:${RED}">red = check this pen</span>` : ""}</span></h3>${bwPens.length ? bar(bwPens.map(lab), bwPens.map((r) => r.bw_hen), "g", bwPens.map((r) => (flagBw.has(r.pen) ? RED : colOf(r.trt)))) : `<p class="muted">No body weights.</p>`}</div></div>`;
+    const anyFlag = flagBw.size || flagFi.size;
+    const why = (r) => [flagFi.has(r.pen) && "feed intake", flagBw.has(r.pen) && "body weight"].filter(Boolean).join(", ");
+    const dcTable = `<details class="card" ${anyFlag ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Data Check - table (${dc.length} pens${anyFlag ? `, <span style="color:${RED}">${new Set([...flagBw, ...flagFi]).size} to check</span>` : ""})</summary>
+      <div class="table-wrap" style="max-height:60vh"><table><thead><tr><th>Pen</th><th>TRT</th><th class="num">Block</th><th class="num">Fed g</th><th class="num">Left g</th><th class="num">Days</th><th class="num">FI g/h/d</th><th class="num">BW g/hen</th><th>Check</th></tr></thead><tbody>
+      ${[...dc].sort((x, y) => (why(y) ? 1 : 0) - (why(x) ? 1 : 0)).map((r) => `<tr class="${why(r) ? "chk-row" : ""}"><td><strong>${r.pen}</strong></td><td>${esc(r.trt)}</td><td class="num">${r.block ?? ""}</td><td class="num">${fmt(r.fed_g, 0)}</td><td class="num">${fmt(r.left_g, 0)}</td>
+        <td class="num">${r.feed_days ?? ""}</td><td class="num ${flagFi.has(r.pen) ? "high" : ""}">${fmt(r.fi, 2)}</td><td class="num ${flagBw.has(r.pen) ? "high" : ""}">${fmt(r.bw_hen, 1)}</td>
+        <td class="small">${why(r) ? `<strong style="color:${RED}">${esc(why(r))}</strong>` : ""}</td></tr>`).join("")}</tbody></table></div></details>`;
 
     return `<h2 style="margin-top:1.6rem">Gert's version</h2>
       <p class="muted small">The graphs and analyses from Gert's file, worked out from the data in the app${a.from ? ` (${esc(a.from)} to ${esc(a.to)})` : ""}.
@@ -333,6 +426,11 @@
           <tr><td>P (TRT)</td><td class="num ${res.p_trt < 0.05 ? "high" : ""}">${esc(res.p_trt_text)}</td><td colspan="5"></td></tr>
           <tr><td>P (Block)</td><td class="num">${esc(res.p_block_text)}</td><td colspan="5"></td></tr>
           <tr><td>CV (%, model)</td><td class="num">${fmt(res.cv_model, 2)}</td><td colspan="5"></td></tr></tbody></table></div></div>
+        ${(res.flagged || []).length ? `<h3 style="margin-top:1rem;color:#e5484d">Pens to check <span class="dim">far from what the model expects for their treatment and block</span></h3>
+          <div class="table-wrap"><table><thead><tr><th>Pen</th><th>TRT</th><th class="num">Value</th><th class="num">Expected</th><th class="num">Difference</th><th class="num">Size (×root MSE)</th></tr></thead><tbody>
+          ${res.flagged.map((f) => `<tr class="chk-row"><td><strong>Pen ${f.pen}</strong></td><td>${esc(f.trt)}</td><td class="num"><strong>${fmt(f.value, dp)}</strong></td>
+            <td class="num">${fmt(f.value - f.residual, dp)}</td><td class="num ${f.residual > 0 ? "high" : "low"}">${f.residual > 0 ? "+" : ""}${fmt(f.residual, dp)}</td><td class="num">${fmt(Math.abs(f.z), 1)}</td></tr>`).join("")}
+          </tbody></table></div>` : `<p class="ok-text small" style="margin-top:.6rem">No pen stands out from the model.</p>`}
         ${notes.map((n) => `<p class="muted">${esc(n)}</p>`).join("")}</div>`;
     return `<h2 style="margin-top:1.4rem">Gert's statistics</h2>
       <p class="muted small">Randomised block model (value = TRT + Block), one value per pen from the last feed check and the last weighing in the period.

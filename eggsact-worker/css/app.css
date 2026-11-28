@@ -299,6 +299,15 @@ html, body { overflow-x: hidden; }
 .check > div { margin-top: .2rem; font-size: .93rem; }
 .ok-text { color: var(--green); }
 .card h3 .dim { font-weight: 400; font-size: .85rem; }
+/* data checks table */
+.checks-card { border-left: 4px solid var(--amber); }
+.chk-filter { margin: .4rem 0 .8rem; flex-wrap: wrap; }
+.chk-table td { vertical-align: middle; }
+.chk-table td.chk-act { min-width: 7.5rem; }
+.chk-table td.chk-act .btn { display: block; width: 100%; margin: .15rem 0; white-space: nowrap; }
+tr.chk-alarm td { background: rgba(229, 72, 77, .12); }
+tr.chk-row td { background: rgba(229, 72, 77, .08); }
+td.low { background: rgba(240, 165, 0, .14); color: #ffe2a8; }
 
 /* ---- demo ---- */
 .try-card { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; border-style: dashed; }

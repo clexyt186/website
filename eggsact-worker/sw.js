@@ -1,5 +1,5 @@
 /* EGGSACT service worker: the app's screens work offline. Data never goes through the cache. */
-const CACHE = "eggsact-v3.3.0";
+const CACHE = "eggsact-v3.4.0";   // 3.4.0: data checks table, Gert's pens to check, "sure?" while capturing
 const SHELL = ["./", "index.html", "css/app.css", "js/clevita-client.js", "js/core.js", "js/charts.js",
   "config.js", "js/views.js", "js/admin.js", "js/graphs.js", "js/notes.js", "js/mine.js", "js/demo.js", "js/app.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png"];   // demo/ files are cached the first time the demo opens them
