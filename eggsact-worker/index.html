@@ -1,379 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0a0e1a">
-<title>EGGSACT Worker</title>
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <!-- zoom is allowed on purpose: pinch to zoom, or use A- / A+ in the top bar -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0d0b">
+  <title>EGGSACT</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-
-<div id="login-screen" class="screen">
-  <div class="card login-card">
-    <h1>EGGSACT</h1>
-    <p class="dim">Worker capture</p>
-    <label for="login-name">Your name</label>
-    <input id="login-name" type="text" autocomplete="off" placeholder="e.g. Sam">
-    <label for="login-pin">PIN / Password</label>
-    <input id="login-pin" type="password" autocomplete="off">
-    <button id="login-btn" class="primary">Continue</button>
-    <p id="login-status" class="dim small"></p>
-  </div>
-</div>
-
-<div id="capture-screen" class="screen hidden">
-  <header>
-    <div>
-      <strong>EGGSACT</strong>
-      <span class="dim">Signed in: <span id="who"></span></span>
+  <header class="topbar" id="topbar">
+    <button class="icon-btn menu-btn hidden" id="menu-btn" aria-label="Menu">&#9776;</button>
+    <div class="brand">
+      <img class="logo" src="icons/icon.svg" alt="">
+      <span>EGGSACT</span>
+      <small id="brand-house"></small>
     </div>
-    <button id="logout-btn" class="text-btn">Sign out</button>
+    <div class="spacer"></div>
+    <span class="chip" id="net-chip"><span class="dot"></span><span>…</span></span>
+    <span class="chip hidden" id="sync-chip"></span>
+    <span class="chip hidden" id="who-chip"></span>
+    <button class="chip warn hidden" id="demo-chip" title="Leave the demo">DEMO · Exit</button>
+    <button class="icon-btn" id="text-down" title="Smaller text" aria-label="Smaller text">A−</button>
+    <button class="icon-btn" id="text-up" title="Bigger text" aria-label="Bigger text">A+</button>
   </header>
-
-  <div class="status-bar">
-    <div><span id="pending-count">0</span> pending &middot; <span id="total-count">0</span> total</div>
-    <div class="dim">Synced: <span id="last-synced">never</span> &middot; Backed up: <span id="last-backed-up">never</span></div>
+  <div class="shell" id="shell">
+    <nav class="nav hidden" id="nav"></nav>
+    <main id="main"><div class="center-box"><p class="muted">Starting…</p></div></main>
   </div>
-
-  <div class="card">
-    <div class="row">
-      <label for="house-select">House</label>
-      <select id="house-select"></select>
-    </div>
-    <div class="row">
-      <label for="f-date">Date</label>
-      <input id="f-date" type="date">
-    </div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="egg">Eggs</button>
-    <button class="tab-btn" data-tab="feed">Feed</button>
-    <button class="tab-btn" data-tab="mortality">Deaths</button>
-    <button class="tab-btn" data-tab="bodyweight">Weights</button>
-    <button class="tab-btn" data-tab="eggquality">Quality</button>
-    <button class="tab-btn" data-tab="slaughter">Slaughter</button>
-    <button class="tab-btn" data-tab="defeathering">Defeather</button>
-    <button class="tab-btn" data-tab="mydata">My Data</button>
-    <button class="tab-btn" data-tab="messages">Messages <span id="msg-unread-dot" class="hidden">●</span></button>
-  </div>
-
-  <div class="card tab-panel" id="tab-egg">
-    <h2>Daily Eggs</h2>
-    <div class="row">
-      <label for="f-pen">Pen</label>
-      <input id="f-pen" type="text" inputmode="numeric" class="numeric">
-    </div>
-    <div class="row">
-      <label for="f-eggs">Number of Eggs</label>
-      <input id="f-eggs" type="text" inputmode="numeric" class="numeric">
-    </div>
-    <div class="row">
-      <label for="f-weight">Weight</label>
-      <input id="f-weight" type="text" inputmode="decimal" class="numeric">
-    </div>
-    <div class="row">
-      <label for="f-nonlayer">Non Layer</label>
-      <input id="f-nonlayer" type="text" inputmode="numeric" class="numeric">
-    </div>
-    <div class="row">
-      <label for="f-rejects">Number of Rejects</label>
-      <input id="f-rejects" type="text" inputmode="numeric" class="numeric">
-    </div>
-    <div class="row">
-      <label for="f-reason">Reason</label>
-      <input id="f-reason" type="text">
-    </div>
-    <button id="save-egg-btn" class="primary big">SAVE (Enter)</button>
-    <p class="dim small">Enter moves to the next field. Saving jumps to the next pen automatically.</p>
-  </div>
-
-  <div class="card tab-panel hidden" id="tab-feed">
-    <h2>Feed Orts</h2>
-    <div class="row">
-      <label for="feed-pen">Pen</label>
-      <input id="feed-pen" type="text" inputmode="numeric" class="numeric">
-    </div>
-    <div class="row">
-      <label for="feed-orts">Feed Orts (kg)</label>
-      <input id="feed-orts" type="text" inputmode="decimal" class="numeric">
-    </div>
-    <button id="save-feed-btn" class="primary big">SAVE (Enter)</button>
-    <p class="dim small">Bird # and Allocation aren't captured here - the master keeps those
-      as-is. Only Orts is sent, so nothing gets overwritten by mistake.</p>
-  </div>
-
-  <div class="card tab-panel hidden" id="tab-mortality">
-    <h2>Mortality / Cull</h2>
-    <div class="row">
-      <label for="mort-pen">Pen</label>
-      <input id="mort-pen" type="text" inputmode="numeric" class="numeric">
-    </div>
-    <div class="row">
-      <label for="mort-weight">Weight (optional)</label>
-      <input id="mort-weight" type="text" inputmode="decimal" class="numeric">
-    </div>
-    <div class="row">
-      <label for="mort-reason">Reason</label>
-      <input id="mort-reason" type="text">
-    </div>
-    <button id="save-mort-btn" class="primary big">SAVE (Enter)</button>
-  </div>
-
-  <div class="card tab-panel hidden" id="tab-bodyweight">
-    <h2>Body Weight</h2>
-    <div class="row">
-      <label for="bw-pen">Pen</label>
-      <input id="bw-pen" type="text" inputmode="numeric" class="numeric">
-    </div>
-    <div class="row">
-      <label for="bw-hen">Hen</label>
-      <select id="bw-hen">
-        <option>A</option><option>B</option><option>C</option><option>D</option>
-        <option>E</option><option>F</option><option>G</option>
-      </select>
-    </div>
-    <div class="row">
-      <label for="bw-weight">Weight</label>
-      <input id="bw-weight" type="text" inputmode="decimal" class="numeric">
-    </div>
-    <button id="save-bw-btn" class="primary big">SAVE (Enter)</button>
-    <p class="dim small">Saving jumps to the next hen automatically, then the next pen.</p>
-  </div>
-
-  <div class="card tab-panel hidden" id="tab-eggquality">
-    <h2>Egg Quality</h2>
-    <p class="dim small">Monthly sampling. Weights are captured on the day; the lab parameters
-      come back later and land on the same egg. Pick the month once - everything below files
-      under it.</p>
-
-    <div class="row">
-      <label for="samp-month">Month</label>
-      <input id="samp-month" type="month">
-    </div>
-    <div class="row">
-      <label for="eq-per-pen">Eggs sampled per pen</label>
-      <select id="eq-per-pen">
-        <option value="1">1 egg</option>
-        <option value="2">2 eggs (a, b)</option>
-        <option value="3">3 eggs (a, b, c)</option>
-      </select>
-    </div>
-
-    <div class="subtabs">
-      <button class="subtab-btn active" data-sub="eqw">Weights</button>
-      <button class="subtab-btn" data-sub="eqp">Parameters</button>
-    </div>
-
-    <div id="sub-eqw">
-      <div class="row">
-        <label for="eqw-pen">Pen</label>
-        <input id="eqw-pen" type="text" inputmode="numeric" class="numeric">
-      </div>
-      <div class="row">
-        <label for="eqw-egg">Egg</label>
-        <select id="eqw-egg"></select>
-      </div>
-      <div class="row">
-        <label for="eqw-weight">Individual Egg weight (g)</label>
-        <input id="eqw-weight" type="text" inputmode="decimal" class="numeric">
-      </div>
-      <button id="save-eqw-btn" class="primary big">SAVE WEIGHT (Enter)</button>
-      <p class="dim small">Saving jumps to the next egg, then the next pen.</p>
-    </div>
-
-    <div id="sub-eqp" class="hidden">
-      <div class="row">
-        <label for="eqp-pen">Pen</label>
-        <input id="eqp-pen" type="text" inputmode="numeric" class="numeric">
-      </div>
-      <div class="row">
-        <label for="eqp-egg">Egg</label>
-        <select id="eqp-egg"></select>
-      </div>
-      <div id="eqp-fields"></div>
-      <button id="save-eqp-btn" class="primary big">SAVE PARAMETERS (Enter)</button>
-      <p class="dim small">These attach to the egg weight already captured for this month.</p>
-    </div>
-  </div>
-
-  <div class="card tab-panel hidden" id="tab-slaughter">
-    <h2>Slaughter</h2>
-    <p class="dim small">Monthly. Bodies in kg, organs in grams. Anything not listed can be
-      added at the bottom - type its name once and it becomes a column of its own.</p>
-
-    <div class="row">
-      <label for="sl-month">Month</label>
-      <input id="sl-month" type="month">
-    </div>
-    <div class="row">
-      <label for="sl-per-pen">Birds sampled per pen</label>
-      <select id="sl-per-pen">
-        <option value="1">1 bird</option>
-        <option value="2">2 birds (a, b)</option>
-        <option value="3">3 birds (a, b, c)</option>
-      </select>
-    </div>
-
-    <div class="subtabs">
-      <button class="subtab-btn active" data-sub="slw">Weights</button>
-      <button class="subtab-btn" data-sub="slp">Parameters</button>
-    </div>
-
-    <div id="sub-slw">
-      <div class="row">
-        <label for="slw-pen">Pen</label>
-        <input id="slw-pen" type="text" inputmode="numeric" class="numeric">
-      </div>
-      <div class="row">
-        <label for="slw-bird">Bird</label>
-        <select id="slw-bird"></select>
-      </div>
-      <div class="row">
-        <label for="slw-weight">Body Weight (kg)</label>
-        <input id="slw-weight" type="text" inputmode="decimal" class="numeric">
-      </div>
-      <button id="save-slw-btn" class="primary big">SAVE WEIGHT (Enter)</button>
-    </div>
-
-    <div id="sub-slp" class="hidden">
-      <div class="row">
-        <label for="slp-pen">Pen</label>
-        <input id="slp-pen" type="text" inputmode="numeric" class="numeric">
-      </div>
-      <div class="row">
-        <label for="slp-bird">Bird</label>
-        <select id="slp-bird"></select>
-      </div>
-      <div id="slp-fields"></div>
-      <div class="extra-param">
-        <p class="dim small">Measuring something new? Name it and it gets its own column,
-          here and in the master file.</p>
-        <div class="row">
-          <label for="slp-new-label">New parameter (include the unit)</label>
-          <input id="slp-new-label" type="text" placeholder="e.g. Intestines (g)">
-        </div>
-        <button id="slp-add-btn" class="text-btn">Add this parameter</button>
-      </div>
-      <button id="save-slp-btn" class="primary big">SAVE PARAMETERS (Enter)</button>
-    </div>
-  </div>
-
-  <div class="card tab-panel hidden" id="tab-defeathering">
-    <h2>Defeathering</h2>
-    <p class="dim small">Weight after defeathering, in kg. Same month and bird labels as
-      Slaughter.</p>
-    <div class="row">
-      <label for="df-month">Month</label>
-      <input id="df-month" type="month">
-    </div>
-    <div class="row">
-      <label for="df-pen">Pen</label>
-      <input id="df-pen" type="text" inputmode="numeric" class="numeric">
-    </div>
-    <div class="row">
-      <label for="df-bird">Bird</label>
-      <select id="df-bird"></select>
-    </div>
-    <div class="row">
-      <label for="df-weight">Weight (kg)</label>
-      <input id="df-weight" type="text" inputmode="decimal" class="numeric">
-    </div>
-    <button id="save-df-btn" class="primary big">SAVE (Enter)</button>
-  </div>
-
-  <div class="card tab-panel hidden" id="tab-mydata">
-    <h2>My Recent Entries</h2>
-    <p class="dim small" id="mydata-window-note"></p>
-    <div id="mydata-list"></div>
-
-    <h2 style="margin-top:20px">Data Sheet</h2>
-    <p class="dim small">Eggs and Weight highlighted against this device's own recent average — green
-      within range, red more than 2 standard deviations off. Needs at least 10 entries to judge.</p>
-    <div class="row">
-      <label for="sheet-type">Show</label>
-      <select id="sheet-type">
-        <option value="egg">Eggs</option>
-        <option value="feed">Feed</option>
-        <option value="mortality">Deaths</option>
-        <option value="bodyweight">Weights</option>
-        <option value="eggquality">Quality</option>
-        <option value="slaughter">Slaughter</option>
-        <option value="defeathering">Defeather</option>
-      </select>
-    </div>
-    <div id="mydata-sheet"></div>
-
-    <h2 style="margin-top:20px">Full Master File</h2>
-    <p class="dim small">Only shows for houses you've been given full access to.
-      "Load latest" pulls the current file from the home PC onto this device.
-      "Export full file" then gives you that whole file - with your own
-      not-yet-synced entries written into it - and it works offline.</p>
-    <div id="mydata-downloads"></div>
-
-    <div id="mydata-team-section" class="hidden">
-      <h2 style="margin-top:20px">Team</h2>
-      <p class="dim small">Who's synced data, and a download of exactly what they sent.</p>
-      <div id="mydata-team"></div>
-    </div>
-  </div>
-
-  <div class="card tab-panel hidden" id="tab-messages">
-    <h2>Messages</h2>
-    <p class="dim small">A private line to the main admin - no pop-ups, you'll see new messages
-      whenever you open this tab.</p>
-    <div id="msg-admin-thread-list"></div>
-    <div id="msg-thread"></div>
-    <div class="row">
-      <label for="msg-input">Message</label>
-      <input id="msg-input" type="text" placeholder="e.g. Pen 12 has a weird smell today">
-    </div>
-    <button id="msg-send-btn" class="primary">Send</button>
-  </div>
-
-  <div id="flash" class="flash"></div>
-
-  <div class="action-row">
-    <button id="sync-btn" class="accent">Sync</button>
-    <button id="export-btn">Export file</button>
-    <button id="settings-btn" class="text-btn">Settings</button>
-    <button id="install-btn" class="text-btn">Install app</button>
-  </div>
-</div>
-
-<div id="install-modal" class="modal hidden">
-  <div class="modal-card">
-    <h2>Install EGGSACT for offline use</h2>
-    <p id="install-modal-text" class="dim"></p>
-    <div class="modal-actions">
-      <button id="install-modal-action" class="primary"></button>
-      <button id="install-modal-later" class="text-btn">Maybe later</button>
-    </div>
-  </div>
-</div>
-
-<div id="backup-modal" class="modal hidden">
-  <div class="modal-card">
-    <h2>Back up your captured data?</h2>
-    <p id="backup-modal-text" class="dim"></p>
-    <div class="modal-actions">
-      <button id="backup-modal-yes" class="primary">Download now</button>
-      <button id="backup-modal-later" class="text-btn">Remind me later</button>
-    </div>
-  </div>
-</div>
-
-<script src="js/vendor/xlsx.full.min.js"></script>
-<script src="js/vendor/fflate.min.js"></script>
-<script src="js/db.js"></script>
-<script src="js/xlsx-patch.js"></script>
-<script src="js/master.js"></script>
-<script src="js/xlsx-export.js"></script>
-<script src="js/autocorrect.js"></script>
-<script src="js/sync.js"></script>
-<script src="js/templates.js"></script>
-<script src="js/app.js"></script>
+  <div id="modal-root"></div>
+  <script src="config.js"></script>
+  <script src="js/clevita-client.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/graphs.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
