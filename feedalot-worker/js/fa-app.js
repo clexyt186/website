@@ -72,14 +72,30 @@
   }
   function renderNav() {
     const link = (h, ic, t) => `<a href="${h}" data-href="${h}">${icon(ic)}<span>${esc(t)}</span></a>`;
-    $("#nav").innerHTML = link("#/home", "home", "Dashboard") + link("#/animals", "list", "Animals") +
-      `<div class="group">Capture</div>` + captureTabs().map(([id, t, ic]) => link("#/capture/" + id, ic, t)).join("") +
-      `<div class="group">Analysis</div>` + link("#/efficiency", "chart", "Efficiency (RFI, FCR)") + link("#/compare", "chart", "Compare groups") +
-      link("#/ration", "ration", "Feed, ration & stock") + link("#/export", "download", "Data & Excel export") +
+    $("#nav").innerHTML = `<div class="group">1 · Capture</div>` + captureTabs().map(([id, t, ic]) => link("#/capture/" + id, ic, t)).join("") +
+      `<div class="group">2 · Summary &amp; analysis</div>` + summaryTabs().map(([id, t, ic]) => link("#/" + id, ic, t)).join("") +
       `<div class="group">Demo</div>` + link("#/about", "info", "About this demo");
     markNav();
   }
-  function markNav() { const cur = location.hash || "#/home"; $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.href === cur)); }
+  // the pages under "Summary & analysis", in tab order
+  const summaryTabs = () => [["home", "Summary", "home"], ["animals", "Animals", "list"], ["efficiency", "Efficiency (RFI, FCR)", "chart"],
+    ["compare", "Compare groups", "chart"], ["ration", "Feed, ration & stock", "ration"], ["export", "Data & Excel export", "download"]];
+  const HOME = "#/capture/weigh";            // the app opens on Capture
+  function markNav() { const cur = (location.hash || HOME).split("?")[0]; $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.href === cur)); }
+  /** two big tabs (Capture / Summary & analysis) and, under them, the pages of the open one */
+  function renderModeBar(page, arg) {
+    const capturing = page === "capture", summary = summaryTabs().some(([id]) => id === page) || page === "animal";
+    const lastCap = sessionStorage.getItem("fa_cap") || "weigh", lastSum = sessionStorage.getItem("fa_sum") || "home";
+    let sub = "";
+    if (capturing) sub = captureTabs().map(([id, t]) => `<a class="btn ${id === arg ? "primary" : ""}" href="#/capture/${id}">${esc(t)}</a>`).join("");
+    else if (summary) sub = summaryTabs().map(([id, t]) => `<a class="btn ${id === page || (page === "animal" && id === "animals") ? "primary" : ""}" href="#/${id}">${esc(t)}</a>`).join("");
+    $("#mode-bar").innerHTML = `<nav class="mode-tabs" aria-label="Capture or summary">
+        <a href="#/capture/${lastCap}" class="${capturing ? "on" : ""}"><span class="num">1</span>Capture</a>
+        <a href="#/${lastSum}" class="${summary ? "on" : ""}"><span class="num">2</span>Summary &amp; analysis</a></nav>` +
+      (sub ? `<div class="seg cap-tabs">${sub}</div>` : "");
+    if (capturing) sessionStorage.setItem("fa_cap", arg);
+    else if (summary && page !== "animal") sessionStorage.setItem("fa_sum", page);
+  }
   function renderTop() {
     $("#brand-group").textContent = G().short;
     $("#who-chip").textContent = gid === FA.USER.group ? "Demo farmer · Group 1" : `Demo farmer · viewing ${G().short.split(" ")[0]}`;
@@ -112,10 +128,9 @@
     const feedDays = A.eatenByDay.slice(-21);
     main.innerHTML = `
       <div class="card accent intro">
-        <div><h1 style="margin:0 0 .3rem">Hello, Demo farmer 👋</h1>
-          <p class="muted" style="margin:0">You're in <strong>Group 1</strong> on the FeedALot demo farm - ${nice(FA.TODAY)}, day ${FA.DAYS} on feed.
-          Look around, then <a href="#/capture/weigh">capture a weighing</a> or <a href="#/capture/feed">a feeding</a> and watch the figures change.
-          Everything you type stays on this device.</p></div>
+        <div><h1 style="margin:0 0 .3rem">Summary</h1>
+          <p class="muted" style="margin:0">Everything captured for <strong>${esc(g.short)}</strong>, worked out for you - ${nice(FA.TODAY)}, day ${FA.DAYS} on feed.
+          Go back to <a href="#/capture/weigh">1 · Capture</a> to add a weighing or <a href="#/capture/feed">a feeding</a> and watch these figures change.</p></div>
       </div>
       ${groupPicker()}
       <div class="page-head"><div><h1>${esc(g.name)}</h1><p class="muted">${esc(sp.label)} · ${esc(g.pen)} · ration: ${esc(A.ration.name)} · started ${nice(FA.START)}</p></div></div>
@@ -253,13 +268,16 @@
     };
     const title = (tabs.find((t) => t[0] === kind) || tabs[0])[1];
     const mine = FA.loadCaptures().filter((c) => c.group === gid && c.type === kind).slice(-8).reverse();
-    main.innerHTML = `${groupPicker()}<div class="page-head"><div><h1>${esc(title)}</h1><p class="muted">${esc(g.name)}. Works without signal - it syncs to the group file on the home PC later.
+    const firstVisit = !FA.loadCaptures().length;
+    main.innerHTML = `${firstVisit ? `<div class="card accent start-tip"><h2 style="margin:0 0 .3rem">Hello, Demo farmer 👋</h2>
+        <p class="muted" style="margin:0">This is where workers start: capture in the pen, on the phone, with or without signal. Try it - save a weighing or a feeding below,
+        then open <a href="#/home"><strong>2 · Summary &amp; analysis</strong></a> and watch the figures change. Everything you type stays on this device.</p></div>` : ""}
+      ${groupPicker()}<div class="page-head"><div><h1>${esc(title)}</h1><p class="muted">${esc(g.name)}. Works without signal - it syncs to the group file on the home PC later.
       <span class="chip warn">demo: stays on this device</span></p></div></div>
-      <div class="seg cap-tabs">${tabs.map(([id, t]) => `<a class="btn ${id === kind ? "primary" : ""}" href="#/capture/${id}">${esc(t)}</a>`).join("")}</div>
       <div class="grid capture" style="grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr)"><div class="card">${forms[kind] ? forms[kind]() : ""}
         <button class="btn primary big" id="c-save">Save</button></div>
         <div class="card"><h3>What you captured here</h3>${mine.length ? mine.map((c) => `<div class="list-item"><span class="time">${short(c.date)}</span><div class="grow">${esc(summary(c))}</div>
-          <button class="btn small danger" data-del="${c.uid}">Remove</button></div>`).join("") : `<p class="dim">Nothing yet - try it: the dashboard, the animal's page and the Excel export include it straight away.</p>`}</div></div>`;
+          <button class="btn small danger" data-del="${c.uid}">Remove</button></div>`).join("") : `<p class="dim">Nothing yet - try it: the summary, the animal's page and the Excel export include it straight away.</p>`}</div></div>`;
     if (innerWidth < 900) $(".capture").style.gridTemplateColumns = "1fr";
     bindPicker(main);
     $$("[data-del]").forEach((b) => b.onclick = () => { FA.deleteCapture(b.dataset.del); route(); });
@@ -457,7 +475,7 @@
           <li>Weighing (ADG between actual weigh dates), FAMACHA and BCS, twice-daily feeding with left-overs, observations, sick records, processing, deaths, ration and feed stock.</li>
           <li>Analysis: ADG, FCR and cost of gain per group, DMI as % of body weight, RFI where animals are fed individually, uniformity, days to target, and group comparisons with a Welch t-test.</li>
           <li>Sheep, beef, dairy (milk recording, SCC, income over feed cost) and pigs (backfat, days to slaughter weight).</li></ul>
-          <p class="muted">Want it for your farm or trial? <a href="../contact.html">Get in touch</a>. Groups that already have a login use <a href="../feedalot-worker/">the FeedALot app</a>.</p></div></div>`;
+          <p class="muted">Want it for your farm or trial? <a href="../contact.html">Get in touch</a>.</p></div></div>`;
     $("#ab-reset").onclick = () => { if (confirm("Remove everything you captured in the demo?")) { FA.resetDemo(); EG.flash("Demo reset"); } };
   }
 
@@ -465,14 +483,15 @@
   function route() {
     const main = $("#main");
     $("#nav").classList.remove("open");
-    const [path, qs] = (location.hash.replace(/^#\/?/, "") || "home").split("?");
-    const [page, arg] = path.split("/");
+    const [path, qs] = (location.hash.replace(/^#\/?/, "") || HOME.slice(2)).split("?");
+    let [page, arg] = path.split("/");
+    if (page === "capture" && !captureTabs().some(([id]) => id === arg)) arg = "weigh";   // e.g. milk on a group with no milk
     const params = new URLSearchParams(qs || "");
-    markNav(); scrollTo(0, 0);
+    markNav(); renderModeBar(page, arg); scrollTo(0, 0);
     try {
       if (page === "animals") animals(main);
       else if (page === "animal") animal(main, decodeURIComponent(arg || ""));
-      else if (page === "capture") capture(main, arg || "weigh", params);
+      else if (page === "capture") capture(main, arg, params);
       else if (page === "efficiency") efficiency(main);
       else if (page === "compare") compare(main);
       else if (page === "ration") ration(main);
