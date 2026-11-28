@@ -5,3 +5,8 @@
   Cache-Control: no-cache
 /feedalot-worker/service-worker.js
   Cache-Control: no-cache
+/eggsact-worker/sw.js
+  Cache-Control: no-cache
+# The "See the Apps" media list changes on every push.py run
+/images/examples/manifest.json
+  Cache-Control: no-cache

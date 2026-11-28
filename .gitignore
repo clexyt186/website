@@ -1,0 +1,8 @@
+# Backup copies kept next to the site, never published
+*-OLD-*/
+*-old-*/
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,9 @@
+EGGSACT screenshots and videos go in this folder.
+
+Drop in any .jpg .png .webp images or .mp4 .webm videos, then run push.py.
+They show up in the EGGSACT section of the "See the Apps" page, in a random
+order each time the page loads. Tap one on the site to view it full screen.
+
+Name tip: the file name becomes the caption, so "Worker sign in.jpg" shows
+"Worker sign in". Camera names like IMG_1234.jpg show no caption.
+To remove one, delete it from this folder and run push.py again.

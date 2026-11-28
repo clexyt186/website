@@ -1,0 +1,10 @@
+Analysis Pack images and videos go in this folder (graphs, output, a walkthrough).
+
+Drop in any .jpg .png .webp images or .mp4 .webm videos, then run push.py.
+They show up in the Analysis Pack section of the "See the Apps" page, in a
+random order each time the page loads. Tap one on the site to view it full screen.
+
+Name tip: the file name becomes the caption, so "Weight gain graph.png" shows
+"Weight gain graph". Camera names like IMG_1234.jpg show no caption.
+Only use graphs you're allowed to show (no unpublished client data).
+To remove one, delete it from this folder and run push.py again.

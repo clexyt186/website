@@ -1,0 +1,10 @@
+Server Setup & Hosting images and videos go in this folder.
+
+Drop in any .jpg .png .webp images or .mp4 .webm videos, then run push.py.
+They show up in the Servers section of the "See the Apps" page, in a random
+order each time the page loads. Tap one on the site to view it full screen.
+
+Name tip: the file name becomes the caption, so "Backup dashboard.png" shows
+"Backup dashboard". Camera names like IMG_1234.jpg show no caption.
+Blur out passwords, IP addresses and client names before you add a screenshot.
+To remove one, delete it from this folder and run push.py again.

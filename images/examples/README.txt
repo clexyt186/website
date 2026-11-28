@@ -1,28 +1,20 @@
 Screenshots and demo videos for the "See the Apps" page (examples.html).
 
-Drop a file here with one of these exact names and it replaces the
-mock screen on the page automatically. No code changes needed.
+There is one folder per app:
 
-  eggsact-1.jpg    Worker sign-in
-  eggsact-2.jpg    Daily house capture
-  eggsact-3.jpg    Notifications & master
-  eggsact-demo.mp4 Demo video
+  eggsact\    EGGSACT
+  feedalot\   FeedAlot
+  analysis\   Analysis Pack
+  servers\    Server Setup & Hosting
 
-  feedalot-1.jpg    Weighing & FAMACHA
-  feedalot-2.jpg    Feed stock levels
-  feedalot-3.jpg    Excel master
-  feedalot-demo.mp4 Demo video
+How to add media:
+  1. Drop images (.jpg .png .webp) or videos (.mp4 .webm) into the right folder.
+  2. Run push.py (double-click it in the website folder).
+  3. The site shows them in that app's section, shuffled each time the page loads.
+     Until a folder has files, the section shows mock screens instead.
 
-  analysis-1.jpg    Cleaned dataset
-  analysis-2.jpg    Statistics output
-  analysis-3.jpg    Publication graph
-  analysis-demo.mp4 Walkthrough video
+The file name becomes the caption ("Worker sign in.jpg" shows "Worker sign in").
+Phone screenshots in portrait look best. Keep images under ~500 KB and videos
+short (under ~25 MB) so the page stays fast on mobile data.
 
-  servers-1.jpg    Server dashboard
-  servers-2.jpg    Backup schedule
-  servers-3.jpg    Uptime report
-  servers-demo.mp4 Walkthrough video
-
-Tips: phone screenshots in portrait work best (frames are 9:16).
-Keep images under ~300 KB and videos short (under ~15 MB).
-To change a caption, edit the <figcaption> text in examples.html.
+manifest.json is written by push.py. Don't edit it by hand.
