@@ -203,6 +203,29 @@
   border-color: transparent transparent transparent rgba(var(--accent-rgb),.85);
 }
 
+/* real media from images/examples/<id>/ (see script at the bottom) */
+.examples-hub .shots.real .shot { background: #000; cursor: zoom-in; }
+.examples-hub .shots.real .shot img,
+.examples-hub .shots.real .shot video { object-fit: contain; }
+.examples-hub .shots.real .shot video { cursor: default; }
+.examples-hub .shots.real figcaption { pointer-events: none; }
+.examples-hub .shots.real video ~ figcaption { top: 0; bottom: auto; padding: .55rem .55rem 1.6rem; background: linear-gradient(to bottom, rgba(0,0,0,.85), transparent); }
+.examples-hub .shots.real .shot:hover { border-color: rgba(var(--accent-rgb),.6); }
+.ex-lightbox {
+  position: fixed; inset: 0; z-index: 9999; display: none;
+  align-items: center; justify-content: center; padding: 3.5rem 1rem 1rem;
+  background: rgba(0,0,0,.92);
+}
+.ex-lightbox.open { display: flex; }
+.ex-lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+.ex-lightbox button {
+  position: absolute; background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50%; width: 44px; height: 44px; font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.ex-lightbox .lb-x { top: .8rem; right: .8rem; }
+.ex-lightbox .lb-p { left: .8rem; top: 50%; transform: translateY(-50%); }
+.ex-lightbox .lb-n { right: .8rem; top: 50%; transform: translateY(-50%); }
+
 @media (max-width: 900px) {
   .examples-hub .ex-case { grid-template-columns: 1fr; gap: 1.4rem; padding: 1.5rem 1.25rem; }
   .examples-hub .ex-list { padding: 0 1.25rem 4rem; }
@@ -249,7 +272,7 @@
 <div class="hub-hero">
   <div class="hub-tag">SEE THE APPS</div>
   <h1>Apps built and<br>deployed in the field</h1>
-  <p>Every package on the <a href="apps.html" style="color:var(--accent)">Apps &amp; Systems</a> page has an example here. The live ones you can open and try yourself.</p>
+  <p>Every package on the <a href="apps.html" style="color:var(--accent)">Apps &amp; Systems</a> page has an example here, and every one has something you can open and try: the real field apps, or an interactive demo with sample data.</p>
 </div>
 
 <div class="ex-jump" role="navigation" aria-label="Examples">
@@ -260,10 +283,11 @@
 </div>
 
 <!-- ═══ EXAMPLES ═══════════════════════════════════════════════
-     Screenshots: drop files into images/examples/ with these exact
-     names and they replace the mock screens automatically:
-       <id>-1.jpg  <id>-2.jpg  <id>-3.jpg  <id>-demo.mp4
-     ids: eggsact, feedalot, analysis, servers
+     Screenshots/videos: drop any files into images/examples/<id>/
+     (ids: eggsact, feedalot, analysis, servers) and run push.py.
+     push.py writes images/examples/manifest.json; the script at the
+     bottom of this page shows those files, shuffled, in place of the
+     mock screens. Sections with no files keep the mocks.
      ═══════════════════════════════════════════════════════════ -->
 <div class="ex-list">
 
@@ -286,11 +310,11 @@
         <span class="ex-note">Opens on your phone. Add it to your Home Screen to install</span>
       </div>
     </div>
-    <div class="shots">
-      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/eggsact-1.jpg" alt="EGGSACT worker sign-in screen" loading="lazy" onerror="this.remove()"><figcaption>Worker sign-in</figcaption></figure>
-      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/eggsact-2.jpg" alt="EGGSACT daily capture form" loading="lazy" onerror="this.remove()"><figcaption>Daily house capture</figcaption></figure>
-      <figure class="shot"><div class="mock m-alert"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/eggsact-3.jpg" alt="EGGSACT notifications and master record" loading="lazy" onerror="this.remove()"><figcaption>Notifications &amp; master</figcaption></figure>
-      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><video src="images/examples/eggsact-demo.mp4" muted playsinline controls preload="metadata" onerror="this.remove()"></video><figcaption>Demo video</figcaption></figure>
+    <div class="shots" data-app="eggsact">
+      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Worker sign-in</figcaption></figure>
+      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Daily house capture</figcaption></figure>
+      <figure class="shot"><div class="mock m-alert"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Notifications &amp; master</figcaption></figure>
+      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><figcaption>Demo video</figcaption></figure>
     </div>
   </section>
 
@@ -313,11 +337,11 @@
         <span class="ex-note">Opens on your phone. Add it to your Home Screen to install</span>
       </div>
     </div>
-    <div class="shots">
-      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/feedalot-1.jpg" alt="FeedAlot weighing and FAMACHA capture" loading="lazy" onerror="this.remove()"><figcaption>Weighing &amp; FAMACHA</figcaption></figure>
-      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/feedalot-2.jpg" alt="FeedAlot feed stock tracking" loading="lazy" onerror="this.remove()"><figcaption>Feed stock levels</figcaption></figure>
-      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/feedalot-3.jpg" alt="FeedAlot Excel master export" loading="lazy" onerror="this.remove()"><figcaption>Excel master</figcaption></figure>
-      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><video src="images/examples/feedalot-demo.mp4" muted playsinline controls preload="metadata" onerror="this.remove()"></video><figcaption>Demo video</figcaption></figure>
+    <div class="shots" data-app="feedalot">
+      <figure class="shot"><div class="mock m-form"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Weighing &amp; FAMACHA</figcaption></figure>
+      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Feed stock levels</figcaption></figure>
+      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Excel master</figcaption></figure>
+      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><figcaption>Demo video</figcaption></figure>
     </div>
   </section>
 
@@ -332,13 +356,19 @@
         <li>Publication-ready graphs</li>
       </ul>
       <p class="ex-for">Example for: <a href="apps.html#packages">Analysis Pack</a></p>
-      <div class="ex-meta"><span class="ex-soon">Full example coming soon</span></div>
+      <div class="ex-meta">
+        <a class="ex-btn" href="demos/analysis/">
+          Try the interactive demo
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="ex-note">Messy data in, graph out. Sample data, click through 5 steps</span>
+      </div>
     </div>
-    <div class="shots">
-      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/analysis-1.jpg" alt="Cleaned trial dataset" loading="lazy" onerror="this.remove()"><figcaption>Cleaned dataset</figcaption></figure>
-      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/analysis-2.jpg" alt="Statistics output" loading="lazy" onerror="this.remove()"><figcaption>Statistics output</figcaption></figure>
-      <figure class="shot"><div class="mock m-chart"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/analysis-3.jpg" alt="Publication-ready graph" loading="lazy" onerror="this.remove()"><figcaption>Publication graph</figcaption></figure>
-      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><video src="images/examples/analysis-demo.mp4" muted playsinline controls preload="metadata" onerror="this.remove()"></video><figcaption>Walkthrough video</figcaption></figure>
+    <div class="shots" data-app="analysis">
+      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Cleaned dataset</figcaption></figure>
+      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Statistics output</figcaption></figure>
+      <figure class="shot"><div class="mock m-chart"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Publication graph</figcaption></figure>
+      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><figcaption>Walkthrough video</figcaption></figure>
     </div>
   </section>
 
@@ -353,13 +383,19 @@
         <li>Updates and uptime handled for you</li>
       </ul>
       <p class="ex-for">Example for: <a href="apps.html#packages">Server Setup</a> · <a href="apps.html#packages">Managed Hosting &amp; Backup</a></p>
-      <div class="ex-meta"><span class="ex-soon">Full example coming soon</span></div>
+      <div class="ex-meta">
+        <a class="ex-btn" href="demos/servers/">
+          Try the interactive demo
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="ex-note">Run a backup, restore one, or crash the server and watch it recover</span>
+      </div>
     </div>
-    <div class="shots">
-      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/servers-1.jpg" alt="Server dashboard" loading="lazy" onerror="this.remove()"><figcaption>Server dashboard</figcaption></figure>
-      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/servers-2.jpg" alt="Backup schedule" loading="lazy" onerror="this.remove()"><figcaption>Backup schedule</figcaption></figure>
-      <figure class="shot"><div class="mock m-chart"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><img src="images/examples/servers-3.jpg" alt="Uptime report" loading="lazy" onerror="this.remove()"><figcaption>Uptime report</figcaption></figure>
-      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><video src="images/examples/servers-demo.mp4" muted playsinline controls preload="metadata" onerror="this.remove()"></video><figcaption>Walkthrough video</figcaption></figure>
+    <div class="shots" data-app="servers">
+      <figure class="shot"><div class="mock m-grid"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Server dashboard</figcaption></figure>
+      <figure class="shot"><div class="mock m-list"><i></i><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Backup schedule</figcaption></figure>
+      <figure class="shot"><div class="mock m-chart"><i></i><i></i><i></i><i></i></div><span class="shot-tag">Screenshot soon</span><figcaption>Uptime report</figcaption></figure>
+      <figure class="shot"><div class="mock m-video"></div><span class="shot-tag">Video soon</span><figcaption>Walkthrough video</figcaption></figure>
     </div>
   </section>
 
@@ -389,7 +425,81 @@
   <div class="footer-bottom"><span>&copy; 2026 CLEVITA. All rights reserved.</span></div>
 </footer>
 
+<div class="ex-lightbox" id="exLb" role="dialog" aria-modal="true" aria-label="Screenshot">
+  <button class="lb-x" type="button" aria-label="Close">&times;</button>
+  <button class="lb-p" type="button" aria-label="Previous">&lsaquo;</button>
+  <img alt="">
+  <button class="lb-n" type="button" aria-label="Next">&rsaquo;</button>
+</div>
+
 <script src="starfield.js"></script>
 <script src="script.js"></script>
+<script>
+/* Show the files dropped into images/examples/<id>/ (listed in manifest.json
+   by push.py), shuffled, in place of the mock screens. */
+(function () {
+  'use strict';
+  var grids = document.querySelectorAll('.shots[data-app]');
+  if (!grids.length || !window.fetch) return;
+
+  var lb = document.getElementById('exLb'), lbImg = lb.querySelector('img'), lbList = [], lbAt = 0;
+  function show(i) { lbAt = (i + lbList.length) % lbList.length; lbImg.src = lbList[lbAt].src; lbImg.alt = lbList[lbAt].alt; }
+  function open(list, i) { lbList = list; show(i); lb.classList.add('open'); document.body.style.overflow = 'hidden'; }
+  function close() { lb.classList.remove('open'); document.body.style.overflow = ''; lbImg.removeAttribute('src'); }
+  lb.addEventListener('click', function (e) {
+    if (e.target.closest('.lb-p')) return show(lbAt - 1);
+    if (e.target.closest('.lb-n')) return show(lbAt + 1);
+    if (e.target !== lbImg) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(lbAt - 1);
+    if (e.key === 'ArrowRight') show(lbAt + 1);
+  });
+
+  function caption(name) {
+    var base = name.replace(/\.[^.]+$/, '');
+    // camera / screenshot default names make poor captions
+    if (/^(img|dsc|pxl|vid|mvimg|photo|screenshot|whatsapp|signal|snapchat)[\s_-]*\d/i.test(base) || /^[\d\s_.-]+$/.test(base)) return '';
+    return base.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  fetch('images/examples/manifest.json', { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (m) {
+      if (!m) return;
+      Array.prototype.forEach.call(grids, function (grid) {
+        var app = grid.getAttribute('data-app'), files = m[app];
+        if (!files) return;
+        var items = (files.images || []).map(function (n) { return { n: n, v: false }; })
+          .concat((files.videos || []).map(function (n) { return { n: n, v: true }; }));
+        if (!items.length) return;   // nothing dropped in yet: keep the mock screens
+        shuffle(items);
+        var html = '', pics = [];
+        items.forEach(function (it) {
+          var src = 'images/examples/' + app + '/' + encodeURIComponent(it.n), cap = caption(it.n), alt = cap || (app + ' screenshot');
+          if (it.v) {
+            html += '<figure class="shot"><video src="' + src + '#t=0.1" muted playsinline controls preload="metadata"></video>' +
+                    (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>';
+          } else {
+            html += '<figure class="shot" data-i="' + pics.length + '"><img src="' + src + '" alt="' + esc(alt) + '" loading="lazy">' +
+                    (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>';
+            pics.push({ src: src, alt: alt });
+          }
+        });
+        grid.innerHTML = html;
+        grid.classList.add('real');
+        grid.addEventListener('click', function (e) {
+          var f = e.target.closest('figure[data-i]');
+          if (f) open(pics, +f.getAttribute('data-i'));
+        });
+      });
+    })
+    .catch(function () { /* opened from disk or offline: keep the mock screens */ });
+})();
+</script>
 </body>
 </html>
