@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Analysis Pack demo | CLEVITA</title>
+<meta name="description" content="Interactive demo of the CLEVITA Analysis Pack: raw trial data cleaned, analysed and turned into a publication-ready graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23060609'/><rect x='22' y='52' width='12' height='26' fill='%2300e5c7'/><rect x='44' y='36' width='12' height='42' fill='%2300e5c7'/><rect x='66' y='24' width='12' height='54' fill='%2300e5c7'/></svg>">
+<style>
+:root{
+  --ink:#060609; --card:#0e0f15; --card2:#13151d; --line:rgba(255,255,255,.09);
+  --text:#f2f4f5; --soft:rgba(255,255,255,.72); --muted:rgba(255,255,255,.55);
+  --acc:#00e5c7; --acc-rgb:0,229,199; --warn:#f0a500; --bad:#ff6b6b; --good:#8fd694;
+  --fd:'Syne',system-ui,sans-serif; --fm:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink)}
+body{font-family:var(--fd);color:var(--text);background:
+  radial-gradient(900px 500px at 85% -10%,rgba(var(--acc-rgb),.10),transparent 60%),
+  radial-gradient(700px 420px at -10% 30%,rgba(143,176,106,.08),transparent 60%),var(--ink);
+  min-height:100vh;line-height:1.55}
+a{color:var(--acc)}
+button{font:inherit;cursor:pointer}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;
+  padding:.8rem 1.4rem;background:rgba(6,6,9,.86);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .back{font-family:var(--fm);font-size:.72rem;color:var(--soft);text-decoration:none}
+.bar .back:hover{color:var(--acc)}
+.bar .brand{font-weight:800;letter-spacing:.08em;font-size:.95rem;margin-left:auto}
+.bar .brand span{color:var(--acc)}
+.demo-pill{font-family:var(--fm);font-size:.6rem;letter-spacing:.14em;color:var(--ink);
+  background:var(--warn);padding:.25rem .55rem;border-radius:3px;font-weight:700}
+
+.wrap{max-width:1080px;margin:0 auto;padding:2.2rem 1.4rem 4rem}
+.hero{margin-bottom:1.8rem}
+.tag{font-family:var(--fm);font-size:.66rem;letter-spacing:.2em;color:var(--acc);margin-bottom:.7rem}
+h1{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:800;margin-bottom:.8rem}
+.hero p{color:var(--soft);max-width:640px;font-size:.98rem}
+.note{margin-top:1rem;font-family:var(--fm);font-size:.68rem;color:var(--muted);
+  border-left:2px solid var(--warn);padding:.35rem .7rem;background:rgba(240,165,0,.06);max-width:640px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;margin:1.6rem 0 1rem}
+.step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem .75rem;
+  text-align:left;color:var(--muted);transition:border-color .2s,color .2s,background .2s}
+.step b{display:block;font-family:var(--fm);font-size:.58rem;letter-spacing:.12em;margin-bottom:.15rem}
+.step span{font-size:.86rem;font-weight:700}
+.step.on{border-color:var(--acc);color:var(--text);background:rgba(var(--acc-rgb),.08)}
+.step.on b{color:var(--acc)}
+.step.done{color:var(--soft)}
+.step.done b::after{content:'  \2713';color:var(--good)}
+
+.panel{background:rgba(14,15,21,.92);border:1px solid var(--line);border-radius:12px;padding:1.5rem;
+  min-height:420px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel h2{font-size:1.35rem;letter-spacing:-.02em;margin-bottom:.35rem}
+.panel .lead{color:var(--soft);font-size:.9rem;margin-bottom:1.1rem;max-width:720px}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.go{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.3rem;border-radius:4px;border:0;
+  background:var(--acc);color:#04201c;font-family:var(--fm);font-weight:700;font-size:.76rem;letter-spacing:.06em}
+.go:hover{filter:brightness(1.1)}
+.ghost{padding:.75rem 1.1rem;border-radius:4px;border:1px solid rgba(var(--acc-rgb),.4);background:transparent;
+  color:var(--acc);font-family:var(--fm);font-size:.72rem;letter-spacing:.06em}
+.ghost:hover{background:rgba(var(--acc-rgb),.08)}
+.ghost.sel{background:rgba(var(--acc-rgb),.16);border-color:var(--acc);color:#fff}
+
+/* tables */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:420px}
+table{border-collapse:collapse;width:100%;font-family:var(--fm);font-size:.72rem}
+th,td{padding:.48rem .7rem;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--card2);color:var(--acc);font-weight:700;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase}
+td.num,th.num{text-align:right}
+tr.flag td{background:rgba(255,107,107,.07)}
+td.bad{color:var(--bad);font-weight:700;position:relative}
+td.fixed{color:var(--good);font-weight:700}
+tr.gone td{text-decoration:line-through;color:var(--muted);background:rgba(255,107,107,.04)}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.8rem 0 1.1rem;font-family:var(--fm);font-size:.66rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:.35rem;vertical-align:-1px}
+
+/* cleaning log */
+.log{list-style:none;display:flex;flex-direction:column;gap:.45rem;margin:1rem 0}
+.log li{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem .8rem;border-radius:6px;
+  background:var(--card2);border:1px solid var(--line);font-size:.84rem;color:var(--soft);
+  opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s}
+.log li.in{opacity:1;transform:none}
+.log li b{color:var(--text)}
+.log .ico{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--fm);font-size:.7rem;font-weight:700;background:rgba(143,214,148,.15);color:var(--good)}
+.log .ico.w{background:rgba(240,165,0,.15);color:var(--warn)}
+
+/* stats */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:1.1rem}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:.85rem .9rem}
+.kpi small{display:block;font-family:var(--fm);font-size:.58rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.kpi strong{display:block;font-size:1.35rem;letter-spacing:-.02em;margin-top:.15rem}
+.kpi em{font-style:normal;font-family:var(--fm);font-size:.66rem;color:var(--good)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.sub{font-family:var(--fm);font-size:.62rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:0 0 .5rem}
+.letter{display:inline-block;min-width:1.6em;text-align:center;padding:.05rem .3rem;border-radius:3px;
+  background:rgba(var(--acc-rgb),.14);color:var(--acc);font-weight:700}
+.plain{margin-top:1rem;padding:1rem 1.1rem;border-radius:8px;background:rgba(var(--acc-rgb),.06);
+  border:1px solid rgba(var(--acc-rgb),.25);font-size:.92rem;color:var(--text)}
+.plain b{color:var(--acc)}
+
+/* chart */
+.chart-box{background:#fff;border-radius:8px;padding:.6rem;margin-top:.4rem}
+.chart-box svg{display:block;width:100%;height:auto}
+.opts{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.8rem}
+
+/* summary doc */
+.doc{background:#fbfbf8;color:#1b1d22;border-radius:8px;padding:1.6rem 1.8rem;max-width:760px;
+  font-family:Georgia,'Times New Roman',serif;font-size:.95rem;line-height:1.65;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.doc svg{display:block;width:100%;height:auto;max-width:560px}
+.doc h3{font-family:Georgia,serif;font-size:1.05rem;margin:0 0 .5rem}
+.doc p{margin:0 0 .8rem}
+.doc .cap{font-size:.8rem;color:#555;font-style:italic}
+.doc table{font-family:Georgia,serif;font-size:.82rem;margin:.4rem 0 .9rem;color:#1b1d22}
+.doc th{position:static;background:none;color:#1b1d22;border-top:1.5px solid #1b1d22;border-bottom:1px solid #1b1d22;text-transform:none;letter-spacing:0;font-size:.8rem}
+.doc td{border-bottom:none}
+.doc tr:last-child td{border-bottom:1.5px solid #1b1d22}
+
+/* cta */
+.cta{margin-top:2rem;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1.2rem;align-items:center;
+  padding:1.6rem;border-radius:12px;border:1px solid rgba(var(--acc-rgb),.35);
+  background:linear-gradient(135deg,rgba(var(--acc-rgb),.10),rgba(14,15,21,.9) 60%)}
+.cta h3{font-size:1.4rem;letter-spacing:-.02em;margin-bottom:.4rem}
+.cta p{color:var(--soft);font-size:.9rem}
+.cta .price{font-family:var(--fm);font-size:.78rem;color:var(--acc);margin-top:.6rem}
+.cta .btns{display:flex;flex-direction:column;gap:.55rem}
+.cta a.go,.cta a.ghost{justify-content:center;text-decoration:none;text-align:center}
+.fine{margin-top:1.4rem;font-family:var(--fm);font-size:.64rem;color:var(--muted);text-align:center}
+
+@media (max-width:820px){
+  .steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem}
+  .step{padding:.55rem .45rem}
+  .step span{font-size:.7rem}
+  .step b{font-size:.5rem}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two,.cta{grid-template-columns:minmax(0,1fr)}
+  .panel{padding:1.1rem}
+  .doc{padding:1.2rem}
+}
+@media (max-width:480px){
+  .bar{padding:.7rem 1rem}
+  .bar .brand{display:none}
+  .wrap{padding:1.6rem 1rem 3rem}
+  .step{padding:.6rem .3rem;text-align:center}
+  .step span{font-size:.6rem;white-space:nowrap}
+  .step b{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="back" href="../../examples.html#ex-analysis">&larr; See the Apps</a>
+  <span class="demo-pill">DEMO</span>
+  <span class="brand">CLEVITA<span>.</span></span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="tag">ANALYSIS PACK / INTERACTIVE DEMO</div>
+    <h1>From a messy spreadsheet<br>to a graph you can publish.</h1>
+    <p>Click through a real-looking trial: raw data in, problems found and fixed, statistics run, a publication graph and a plain-language summary out. This is the work the Analysis Pack does on your own data.</p>
+    <p class="note">Demo only. The numbers are made-up sample data for a broiler feed trial, not a client's results.</p>
+  </section>
+
+  <nav class="steps" id="steps" aria-label="Demo steps">
+    <button class="step on" data-step="0"><b>STEP 1</b><span>Raw data</span></button>
+    <button class="step" data-step="1"><b>STEP 2</b><span>Clean</span></button>
+    <button class="step" data-step="2"><b>STEP 3</b><span>Statistics</span></button>
+    <button class="step" data-step="3"><b>STEP 4</b><span>Graph</span></button>
+    <button class="step" data-step="4"><b>STEP 5</b><span>Write-up</span></button>
+  </nav>
+
+  <section class="panel" id="panel" aria-live="polite"></section>
+
+  <section class="cta">
+    <div>
+      <h3>Send your data. Get this back.</h3>
+      <p>Your trial spreadsheet, cleaned and checked, the right test for your design, graphs in your journal's style and a summary you can understand. Chapter by chapter. Statistical support only: you write your thesis.</p>
+      <div class="price">Analysis Pack from R1,800</div>
+    </div>
+    <div class="btns">
+      <a class="go" href="https://wa.me/27742959835?text=Hi%2C%20I%20saw%20the%20Analysis%20Pack%20demo.%20I%27d%20like%20help%20with%20my%20trial%20data." target="_blank" rel="noopener">WhatsApp me about your data</a>
+      <a class="ghost" href="../../apps.html#packages">See all packages</a>
+    </div>
+  </section>
+  <p class="fine">Sample data only. Free 15-minute scoping call before any work starts.</p>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- sample trial: 4 diets x 6 pens, day 35 ---------- */
+var TRT = ['Control','Enzyme','Probiotic','Enzyme + Probiotic'];
+var BW  = [[2280,2315,2250,2302,2268,2295],[2365,2340,2390,2352,2378,2361],
+           [2350,2332,2365,2318,2358,2341],[2420,2398,2441,2405,2432,2415]];
+var FCR = [[1.68,1.71,1.66,1.70,1.69,1.72],[1.61,1.63,1.60,1.64,1.62,1.59],
+           [1.64,1.62,1.65,1.63,1.61,1.63],[1.57,1.59,1.56,1.60,1.58,1.55]];
+var VARS = {
+  bw:  {label:'Body weight, day 35', unit:'g', short:'BW (g)', dec:0, higherBetter:true,
+        data:BW},
+  fcr: {label:'Feed conversion ratio', unit:'', short:'FCR', dec:2, higherBetter:false,
+        data:FCR},
+  fi:  {label:'Feed intake per bird', unit:'g', short:'Intake (g)', dec:0, higherBetter:null,
+        data:BW.map(function(r,i){return r.map(function(v,j){return Math.round(v*FCR[i][j]);});})}
+};
+
+/* what the farm spreadsheet looked like before cleaning */
+function rawRows(){
+  var rows = [];
+  for (var t=0;t<4;t++) for (var p=0;p<6;p++){
+    rows.push({pen:t*6+p+1, trt:TRT[t], bw:String(BW[t][p]), fcr:FCR[t][p].toFixed(2), issue:null});
+  }
+  rows[4].bw = '';                         rows[4].issue = {col:'bw', fix:'2268', why:'missing'};
+  rows[8].bw = '23900';                    rows[8].issue = {col:'bw', fix:'2390', why:'typo'};
+  rows[15].fcr = '1,63';                   rows[15].issue = {col:'fcr', fix:'1.63', why:'comma'};
+  rows[19].trt = ' enzyme+probiotic ';     rows[19].issue = {col:'trt', fix:TRT[3], why:'label'};
+  var dup = JSON.parse(JSON.stringify(rows[19])); dup.trt = TRT[3]; dup.issue = {col:'dup', why:'dup'};
+  rows.splice(20,0,dup);
+  rows[12].fcr = '1.98';                   rows[12].issue = {col:'fcr', fix:'1.64', why:'outlier'};
+  return rows;
+}
+
+/* ---------- statistics ---------- */
+function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
+function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/(a.length-1));}
+
+// regularised incomplete beta (Numerical Recipes) for the F-test p-value
+function betacf(a,b,x){
+  var qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap,m,m2,aa,del,h;
+  if(Math.abs(d)<1e-30)d=1e-30; d=1/d; h=d;
+  for(m=1;m<=200;m++){
+    m2=2*m; aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d;
+    del=d*c; h*=del; if(Math.abs(del-1)<3e-12)break;
+  }
+  return h;
+}
+function lgamma(z){
+  var g=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  var x=z,y=z,t=x+5.5; t-=(x+.5)*Math.log(t); var s=1.000000000190015;
+  for(var j=0;j<6;j++)s+=g[j]/++y; return -t+Math.log(2.5066282746310005*s/x);
+}
+function ibeta(a,b,x){
+  if(x<=0)return 0; if(x>=1)return 1;
+  var bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b;
+}
+function fP(F,d1,d2){return ibeta(d2/2,d1/2,d2/(d2+d1*F));}
+
+function anova(groups){
+  var k=groups.length, n=groups[0].length, all=[].concat.apply([],groups), N=all.length, gm=mean(all);
+  var ssT=0,ssW=0;
+  groups.forEach(function(g){var m=mean(g);ssT+=g.length*(m-gm)*(m-gm);g.forEach(function(v){ssW+=(v-m)*(v-m);});});
+  var dfT=k-1, dfW=N-k, msT=ssT/dfT, msW=ssW/dfW, F=msT/msW;
+  var Q=3.958; // studentised range, alpha .05, k = 4, df = 20
+  var hsd=Q*Math.sqrt(msW/n);
+  var means=groups.map(mean), ses=groups.map(function(g){return sd(g)/Math.sqrt(g.length);});
+  return {k:k,n:n,N:N,ssT:ssT,ssW:ssW,dfT:dfT,dfW:dfW,msT:msT,msW:msW,F:F,p:fP(F,dfT,dfW),
+          hsd:hsd,means:means,ses:ses,letters:cld(means,hsd),r2:ssT/(ssT+ssW),cv:Math.sqrt(msW)/gm*100};
+}
+// compact letter display: means sharing a letter are not significantly different
+function cld(means,hsd){
+  var idx=means.map(function(m,i){return i;}).sort(function(a,b){return means[b]-means[a];});
+  var sets=[];
+  for(var i=0;i<idx.length;i++){
+    var s=[idx[i]];
+    for(var j=i+1;j<idx.length;j++){ if(means[idx[i]]-means[idx[j]]<hsd) s.push(idx[j]); else break; }
+    var covered=sets.some(function(prev){return s.every(function(x){return prev.indexOf(x)>-1;});});
+    if(!covered) sets.push(s);
+  }
+  var out=means.map(function(){return '';});
+  sets.forEach(function(s,li){s.forEach(function(x){out[x]+='abcdefgh'[li];});});
+  return out;
+}
+function fmtP(p){return p<0.001?'p < 0.001':'p = '+p.toFixed(3);}
+function fx(v,d){return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+
+/* ---------- UI ---------- */
+var panel=document.getElementById('panel'), stepBtns=[].slice.call(document.querySelectorAll('.step'));
+var state={step:0, cleaned:false, v:'bw', chart:'bar'};
+
+function setStep(s){
+  if(s>=2 && !state.cleaned) s=1;
+  state.step=s;
+  stepBtns.forEach(function(b,i){b.classList.toggle('on',i===s);b.classList.toggle('done',i<s);});
+  panel.style.animation='none'; void panel.offsetWidth; panel.style.animation='';
+  [viewRaw,viewClean,viewStats,viewGraph,viewDoc][s]();
+  if(window.innerWidth<820 && document.documentElement.scrollTop>panel.offsetTop) panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+stepBtns.forEach(function(b,i){b.addEventListener('click',function(){setStep(i);});});
+
+function next(label,to){return '<button class="go" data-next="'+to+'">'+label+' &rarr;</button>';}
+panel.addEventListener('click',function(e){
+  var n=e.target.closest('[data-next]'); if(n){setStep(+n.dataset.next);return;}
+  var v=e.target.closest('[data-var]'); if(v){state.v=v.dataset.var;setStep(state.step);return;}
+  var c=e.target.closest('[data-chart]'); if(c){state.chart=c.dataset.chart;setStep(3);return;}
+  if(e.target.closest('#runClean')) runClean();
+  if(e.target.closest('#dlPng')) downloadPng();
+});
+
+function rawTable(rows,showFix){
+  var h='<div class="tbl-wrap"><table><thead><tr><th>Pen</th><th>Treatment</th><th class="num">BW d35 (g)</th><th class="num">FCR</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var dup=r.issue&&r.issue.why==='dup';
+    h+='<tr class="'+(dup?(showFix?'gone':'flag'):(r.issue&&!showFix?'flag':''))+'">';
+    ['pen','trt','bw','fcr'].forEach(function(c){
+      var val=r[c], cls=(c==='bw'||c==='fcr'||c==='pen')?'num':'';
+      if(r.issue&&r.issue.col===c){ if(showFix){val=r.issue.fix;cls+=' fixed';} else {cls+=' bad'; val=val===''?'(blank)':String(val).replace(/^ | $/g,'&middot;');} }
+      h+='<td class="'+cls+'">'+val+'</td>';
+    });
+    h+='</tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+
+function viewRaw(){
+  panel.innerHTML='<h2>1. The spreadsheet as it came off the farm</h2>'+
+    '<p class="lead">25 rows from 24 pens, typed in by hand. It looks fine at a glance. Running stats on it as-is would give wrong answers. Can you spot the 6 problems?</p>'+
+    rawTable(rawRows(),false)+
+    '<div class="legend"><span><i style="background:rgba(255,107,107,.5)"></i>Problem rows (highlighted for the demo)</span></div>'+
+    '<div class="row">'+next('Clean the data',1)+'</div>';
+}
+
+function viewClean(){
+  var issues=[
+    ['w','<b>Pen 5:</b> body weight blank. Recovered from the paper weigh sheet: 2,268 g.'],
+    ['w','<b>Pen 9:</b> 23,900 g is 10x every other bird. Extra zero typed, corrected to 2,390 g.'],
+    ['w','<b>Pen 13:</b> FCR 1.98 is far outside the group (1.61 to 1.65). Checked the feed record: 1.64.'],
+    ['w','<b>Pen 16:</b> "1,63" typed with a comma, so Excel stored it as text. Converted to 1.63.'],
+    ['w','<b>Pen 20:</b> treatment typed as " enzyme+probiotic ". Matched to "Enzyme + Probiotic".'],
+    ['w','<b>Pen 20</b> entered twice. Duplicate row removed.'],
+    ['ok','<b>Design check:</b> 4 treatments x 6 pens, balanced. Completely randomised design. One-way ANOVA with Tukey HSD is the right test.'],
+    ['ok','<b>Assumptions:</b> residuals close to normal, group spreads similar. Safe to proceed.']
+  ];
+  panel.innerHTML='<h2>2. Find and fix the problems</h2>'+
+    '<p class="lead">Every change is logged and checked against the original records, so your supervisor or examiner can see exactly what was done.</p>'+
+    '<div class="row"><button class="go" id="runClean">'+(state.cleaned?'Run the checks again':'Run the checks')+'</button></div>'+
+    '<ul class="log" id="log">'+issues.map(function(x){return '<li><span class="ico '+(x[0]==='w'?'w':'')+'">'+(x[0]==='w'?'!':'&#10003;')+'</span><span>'+x[1]+'</span></li>';}).join('')+'</ul>'+
+    '<div id="after"></div>';
+  if(state.cleaned) showCleaned(true);
+}
+function runClean(){
+  var items=[].slice.call(document.querySelectorAll('#log li'));
+  items.forEach(function(li){li.classList.remove('in');});
+  document.getElementById('after').innerHTML='';
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  items.forEach(function(li,i){setTimeout(function(){li.classList.add('in');},reduce?0:350*(i+1));});
+  setTimeout(function(){state.cleaned=true;showCleaned(false);},reduce?0:350*(items.length+1));
+}
+function showCleaned(instant){
+  [].slice.call(document.querySelectorAll('#log li')).forEach(function(li){li.classList.add('in');});
+  stepBtns[1].classList.add('done');
+  document.getElementById('after').innerHTML=
+    '<p class="sub" style="margin-top:1.2rem">Cleaned data, every fix in green</p>'+rawTable(rawRows(),true)+
+    '<div class="row" style="margin-top:1rem">'+next('Run the statistics',2)+'</div>';
+}
+
+function varPicker(){
+  return '<div class="opts">'+Object.keys(VARS).map(function(k){
+    return '<button class="ghost'+(state.v===k?' sel':'')+'" data-var="'+k+'">'+VARS[k].label+'</button>';}).join('')+'</div>';
+}
+
+function viewStats(){
+  var V=VARS[state.v], A=anova(V.data), d=V.dec, ctrl=A.means[0];
+  var bestI=V.higherBetter===false?A.means.indexOf(Math.min.apply(null,A.means)):A.means.indexOf(Math.max.apply(null,A.means));
+  var diff=A.means[bestI]-ctrl, pct=diff/ctrl*100;
+  var means='<div class="tbl-wrap"><table><thead><tr><th>Treatment</th><th class="num">Mean</th><th class="num">SE</th><th class="num">vs control</th><th>Group</th></tr></thead><tbody>'+
+    TRT.map(function(t,i){var pc=(A.means[i]-ctrl)/ctrl*100;
+      return '<tr><td>'+t+'</td><td class="num">'+fx(A.means[i],d)+'</td><td class="num">'+fx(A.ses[i],d===0?1:3)+'</td><td class="num">'+(i===0?'':(pc>0?'+':'')+pc.toFixed(1)+'%')+'</td><td><span class="letter">'+A.letters[i]+'</span></td></tr>';}).join('')+
+    '</tbody></table></div>';
+  var tab='<div class="tbl-wrap"><table><thead><tr><th>Source</th><th class="num">df</th><th class="num">SS</th><th class="num">MS</th><th class="num">F</th><th class="num">p</th></tr></thead><tbody>'+
+    '<tr><td>Treatment</td><td class="num">'+A.dfT+'</td><td class="num">'+fx(A.ssT,d===0?0:4)+'</td><td class="num">'+fx(A.msT,d===0?0:4)+'</td><td class="num">'+A.F.toFixed(2)+'</td><td class="num">'+(A.p<0.001?'&lt;0.001':A.p.toFixed(3))+'</td></tr>'+
+    '<tr><td>Error</td><td class="num">'+A.dfW+'</td><td class="num">'+fx(A.ssW,d===0?0:4)+'</td><td class="num">'+fx(A.msW,d===0?0:5)+'</td><td></td><td></td></tr>'+
+    '<tr><td>Total</td><td class="num">'+(A.N-1)+'</td><td class="num">'+fx(A.ssT+A.ssW,d===0?0:4)+'</td><td></td><td></td><td></td></tr></tbody></table></div>';
+  var word=V.higherBetter===false?'better (lower)':(V.higherBetter?'higher':'different');
+  panel.innerHTML='<h2>3. The statistics</h2>'+
+    '<p class="lead">One-way ANOVA with Tukey\'s HSD at 5%. Pick a measurement to see its results. The numbers below are calculated live in your browser from the cleaned data.</p>'+
+    varPicker()+
+    '<div class="cards">'+
+      '<div class="kpi"><small>Treatment effect</small><strong>'+fmtP(A.p)+'</strong><em>'+(A.p<0.05?'significant':'not significant')+'</em></div>'+
+      '<div class="kpi"><small>F('+A.dfT+', '+A.dfW+')</small><strong>'+A.F.toFixed(1)+'</strong><em>ANOVA</em></div>'+
+      '<div class="kpi"><small>Variance explained</small><strong>'+(A.r2*100).toFixed(0)+'%</strong><em>R&sup2;</em></div>'+
+      '<div class="kpi"><small>Trial precision</small><strong>'+A.cv.toFixed(1)+'%</strong><em>CV, under 10% is good</em></div>'+
+    '</div>'+
+    '<div class="two"><div><p class="sub">Treatment means</p>'+means+'</div><div><p class="sub">ANOVA table</p>'+tab+'</div></div>'+
+    '<div class="plain"><b>In plain words:</b> '+(A.p<0.05
+      ? 'diet made a real difference to '+V.label.toLowerCase()+' ('+fmtP(A.p)+'). '+
+        TRT[bestI]+' was '+word+' than the control by '+fx(Math.abs(diff),d)+(V.unit?' '+V.unit:'')+' ('+(pct>0?'+':'')+pct.toFixed(1)+'%). '+
+        'Treatments that share a letter are not significantly different from each other.'
+      : 'diet did not significantly change '+V.label.toLowerCase()+' ('+fmtP(A.p)+'). The gaps between groups are within normal pen-to-pen variation, so all four share the letter a. '+
+        'That is a result too, and it belongs in your thesis: the heavier birds got there on the same amount of feed.')+'</div>'+
+    '<div class="row" style="margin-top:1.1rem">'+next('Make the graph',3)+'</div>';
+}
+
+/* chart as SVG so it is sharp in a thesis and downloadable */
+function chartSvg(){
+  var V=VARS[state.v], A=anova(V.data), W=640, H=400, L=78, R=20, T=30, B=70;
+  var all=[].concat.apply([],V.data), lo=Math.min.apply(null,all), hi=Math.max.apply(null,all);
+  var yMin, yMax;
+  if(state.chart==='bar'){ yMin=0; yMax=hi*1.1; }   // bars always start at zero
+  else { var sp=hi-lo; yMin=lo-sp*.25; yMax=hi+sp*.35; }
+  var step=nice((yMax-yMin)/5); yMin=Math.floor(yMin/step)*step; yMax=Math.ceil(yMax/step)*step;
+  function y(v){return T+(H-T-B)*(1-(v-yMin)/(yMax-yMin));}
+  var cw=(W-L-R)/4, s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" font-family="Arial, Helvetica, sans-serif">';
+  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
+  for(var g=yMin; g<=yMax+1e-9; g+=step){
+    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="#e6e6e6"/>';
+    s+='<text x="'+(L-8)+'" y="'+(y(g)+4)+'" font-size="12" text-anchor="end" fill="#333">'+fx(g,V.dec)+'</text>';
+  }
+  s+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#222"/><line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#222"/>';
+  var fills=['#bfc5cc','#5fb3a6','#8fb06a','#11756a'];
+  TRT.forEach(function(t,i){
+    var cx=L+cw*i+cw/2, m=A.means[i], se=A.ses[i];
+    if(state.chart==='bar'){
+      s+='<rect x="'+(cx-cw*.3)+'" y="'+y(m)+'" width="'+(cw*.6)+'" height="'+(H-B-y(m))+'" fill="'+fills[i]+'" stroke="#222" stroke-width="1"/>';
+    } else {
+      V.data[i].forEach(function(v,j){ s+='<circle cx="'+(cx-14+j*5.6)+'" cy="'+y(v)+'" r="4.2" fill="'+fills[i]+'" stroke="#222" stroke-width=".8" opacity=".9"/>'; });
+      s+='<line x1="'+(cx-cw*.28)+'" x2="'+(cx+cw*.28)+'" y1="'+y(m)+'" y2="'+y(m)+'" stroke="#111" stroke-width="2.5"/>';
+    }
+    s+='<line x1="'+cx+'" x2="'+cx+'" y1="'+y(m+se)+'" y2="'+y(m-se)+'" stroke="#111" stroke-width="1.5"/>';
+    s+='<line x1="'+(cx-7)+'" x2="'+(cx+7)+'" y1="'+y(m+se)+'" y2="'+y(m+se)+'" stroke="#111" stroke-width="1.5"/>';
+    s+='<line x1="'+(cx-7)+'" x2="'+(cx+7)+'" y1="'+y(m-se)+'" y2="'+y(m-se)+'" stroke="#111" stroke-width="1.5"/>';
+    var top=state.chart==='bar'?y(m+se):y(Math.max.apply(null,V.data[i]));
+    s+='<text x="'+cx+'" y="'+(top-10)+'" font-size="15" font-weight="bold" text-anchor="middle" fill="#111">'+A.letters[i]+'</text>';
+    var words=t.split(' + ');
+    words.forEach(function(w,wi){ s+='<text x="'+cx+'" y="'+(H-B+20+wi*15)+'" font-size="12.5" text-anchor="middle" fill="#222">'+(wi>0?'+ ':'')+w+'</text>'; });
+  });
+  s+='<text transform="translate(20 '+((H-B+T)/2)+') rotate(-90)" font-size="13" text-anchor="middle" fill="#222">'+V.label+(V.unit?' ('+V.unit+')':'')+'</text>';
+  s+='<text x="'+(W-R)+'" y="'+(T-10)+'" font-size="11" text-anchor="end" fill="#666">Mean &#177; SE, n = 6 pens. '+fmtP(A.p)+'</text>';
+  return s+'</svg>';
+}
+function nice(x){var e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e;}
+
+function viewGraph(){
+  panel.innerHTML='<h2>4. A publication-ready graph</h2>'+
+    '<p class="lead">Means, standard errors and Tukey letters, in a clean journal style. Switch the measurement or the chart type, then download it.</p>'+
+    varPicker()+
+    '<div class="opts"><button class="ghost'+(state.chart==='bar'?' sel':'')+'" data-chart="bar">Bar chart</button>'+
+    '<button class="ghost'+(state.chart==='dot'?' sel':'')+'" data-chart="dot">Every pen shown</button>'+
+    '<button class="ghost" id="dlPng">Download PNG</button></div>'+
+    '<div class="chart-box" id="chart">'+chartSvg()+'</div>'+
+    '<p class="note" style="max-width:none">Bars sharing a letter are not significantly different (Tukey HSD, p &gt; 0.05).</p>'+
+    '<div class="row" style="margin-top:1.1rem">'+next('See the write-up',4)+'</div>';
+}
+function downloadPng(){
+  var svg=chartSvg(), img=new Image(), scale=3;
+  img.onload=function(){
+    var c=document.createElement('canvas'); c.width=640*scale; c.height=400*scale;
+    var x=c.getContext('2d'); x.scale(scale,scale); x.drawImage(img,0,0);
+    var a=document.createElement('a'); a.download='clevita-demo-'+state.v+'.png'; a.href=c.toDataURL('image/png'); a.click();
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+
+function figure1(){
+  var keep={v:state.v,chart:state.chart}; state.v='bw'; state.chart='bar';
+  var svg=chartSvg(); state.v=keep.v; state.chart=keep.chart;
+  return '<div style="margin:.6rem 0 .2rem">'+svg+'</div>';
+}
+function viewDoc(){
+  var B=anova(VARS.bw.data), F=anova(VARS.fcr.data), I=anova(VARS.fi.data);
+  function row(t,i){return '<tr><td>'+t+'</td><td class="num">'+fx(B.means[i],0)+'<sup>'+B.letters[i]+'</sup></td><td class="num">'+fx(F.means[i],2)+'<sup>'+F.letters[i]+'</sup></td><td class="num">'+fx(I.means[i],0)+'<sup>'+I.letters[i]+'</sup></td></tr>';}
+  var gain=B.means[3]-B.means[0], fg=F.means[0]-F.means[3];
+  panel.innerHTML='<h2>5. The write-up you get back</h2>'+
+    '<p class="lead">A results section draft with the table, the right statistics wording and the figure. You check it against your own understanding and write the discussion yourself.</p>'+
+    '<div class="doc">'+
+      '<h3>Results</h3>'+
+      '<p>Dietary treatment had a significant effect on day-35 body weight (F('+B.dfT+', '+B.dfW+') = '+B.F.toFixed(2)+', '+fmtP(B.p)+') and feed conversion ratio (F('+F.dfT+', '+F.dfW+') = '+F.F.toFixed(2)+', '+fmtP(F.p)+'), '+
+      (I.p<0.05?'and on':'but not on')+' feed intake (F('+I.dfT+', '+I.dfW+') = '+I.F.toFixed(2)+', '+fmtP(I.p)+'). '+
+      'Birds receiving the combined enzyme and probiotic diet were '+fx(gain,0)+' g heavier than the control ('+(gain/B.means[0]*100).toFixed(1)+'%) and converted feed '+fx(fg,2)+' units more efficiently'+(I.p<0.05?'':', while eating a similar amount of feed')+' (Table 1, Figure 1).</p>'+
+      '<p class="cap">Table 1. Growth performance of broilers at day 35 (mean, n = 6 pens per treatment).</p>'+
+      '<table><thead><tr><th>Treatment</th><th class="num">BW (g)</th><th class="num">FCR</th><th class="num">Intake (g)</th></tr></thead><tbody>'+TRT.map(row).join('')+
+      '<tr><td>SEM</td><td class="num">'+fx(Math.sqrt(B.msW/6),1)+'</td><td class="num">'+fx(Math.sqrt(F.msW/6),3)+'</td><td class="num">'+fx(Math.sqrt(I.msW/6),1)+'</td></tr>'+
+      '<tr><td>p-value</td><td class="num">'+(B.p<0.001?'&lt;0.001':B.p.toFixed(3))+'</td><td class="num">'+(F.p<0.001?'&lt;0.001':F.p.toFixed(3))+'</td><td class="num">'+(I.p<0.001?'&lt;0.001':I.p.toFixed(3))+'</td></tr></tbody></table>'+
+      '<p class="cap">Means in a column with different superscripts differ significantly (Tukey HSD, p &lt; 0.05). BW, body weight; FCR, feed conversion ratio.</p>'+
+      figure1()+
+      '<p class="cap">Figure 1. Day-35 body weight by treatment (mean &#177; SE). Bars with different letters differ (Tukey HSD, p &lt; 0.05).</p>'+
+    '</div>'+
+    '<div class="row" style="margin-top:1.2rem"><button class="ghost" data-next="0">Start the demo again</button></div>';
+}
+
+// a link like index.html#step4 opens straight on that step
+var jump=location.hash.match(/^#step([1-5])$/);
+if(jump){ state.cleaned=+jump[1]>2; setStep(+jump[1]-1); } else setStep(0);
+})();
+</script>
+</body>
+</html>
