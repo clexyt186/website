@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    /* a link straight into the demo (e.g. from the website): .../eggsact-worker/#demo - must run before the app opens its storage */
+    if (location.hash === "#demo") { try { sessionStorage.setItem("eg_demo", "1"); } catch (e) {} history.replaceState(null, "", location.pathname + "#/home"); }
+  </script>
   <!-- zoom is allowed on purpose: pinch to zoom, or use A- / A+ in the top bar -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0d0b">
