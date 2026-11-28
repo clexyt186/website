@@ -257,10 +257,69 @@
       let a;
       try { a = await EG.api.get(`/api/analysis?from=${s.from}&to=${s.to}`); await EG.local.setCache(`analysis:${s.from}:${s.to}`, a); }
       catch (e) { a = await EG.local.getCache(`analysis:${s.from}:${s.to}`); if (!a) { box.innerHTML = ""; return; } }
-      box.innerHTML = EG.statsHtml(a);
+      box.innerHTML = EG.gertHtml(a);
     }
 
     load();
+  };
+
+  /** Everything in Gert's version file, on screen: BW Graph, FI Graph (per protein level),
+   *  the two Data Check charts (per pen), the Data Check table, then BW / FI stats. */
+  EG.gertHtml = (a) => {
+    const dc = a.data_check || [];
+    if (!dc.length) return `<div class="card"><h2>Gert's version</h2><p class="muted">No feed checks or body weights in this period yet.</p></div>`;
+    const mean = (v) => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : null);
+    const byTrt = (key, rows = dc) => {
+      const g = {};
+      rows.forEach((r) => { if (r[key] !== null && r[key] !== undefined) (g[r.trt] = g[r.trt] || []).push(r[key]); });
+      return Object.fromEntries(Object.entries(g).map(([t, v]) => [t, mean(v)]));
+    };
+    const trtNum = (t) => parseInt(String(t).replace(/\D/g, ""), 10) || 0;
+    const allTrts = [...new Set(dc.map((r) => r.trt))].sort((x, y) => trtNum(x) - trtNum(y));
+    const colOf = (t) => EG.palette(Math.max(0, allTrts.indexOf(t)));
+    const bar = (labels, values, unit, colors) => EG.barChart(labels, values, { unit, colors, height: 300, allLabels: true, zero: false });
+    const pivot = (obj, keys, dp, unit, grand) => `<div class="table-wrap"><table><thead><tr><th>TRT</th><th class="num">Average (${esc(unit)})</th></tr></thead><tbody>
+      ${keys.map((t) => `<tr><td>${esc(t)}</td><td class="num">${fmt(obj[t], dp)}</td></tr>`).join("")}
+      <tr><td><strong>Grand total</strong></td><td class="num"><strong>${fmt(grand, dp)}</strong></td></tr></tbody></table></div>`;
+
+    // BW Graph - Gert's pivot sorts the treatments as text (TRT1, TRT10, TRT11 ... TRT2)
+    const bw = byTrt("bw_hen"), bwKeys = Object.keys(bw).sort();
+    const bwAll = mean(dc.map((r) => r.bw_hen).filter((v) => v !== null && v !== undefined));
+    const bwCard = bwKeys.length ? `<div class="card"><h3>BW Graph <span class="dim">average body weight per hen by treatment, g</span></h3>
+      ${bar(bwKeys, bwKeys.map((t) => bw[t]), "g", bwKeys.map(colOf))}
+      <details><summary class="small" style="cursor:pointer">Table</summary>${pivot(bw, bwKeys, 1, "g/hen", bwAll)}</details></div>`
+      : `<div class="card"><h3>BW Graph</h3><p class="muted">No body weights in this period.</p></div>`;
+
+    // FI Graph - one chart per protein level, highest protein first
+    const prot = a.protein || {};
+    const groups = {};
+    dc.forEach((r) => { if (r.fi !== null && r.fi !== undefined) { const k = prot[r.trt] ?? ""; (groups[k] = groups[k] || new Set()).add(r.trt); } });
+    const gkeys = Object.keys(groups).sort((x, y) => (Number(y) || 0) - (Number(x) || 0));
+    const fiCards = gkeys.length ? gkeys.map((k) => {
+      const trts = [...groups[k]].sort((x, y) => trtNum(x) - trtNum(y));
+      const rows = dc.filter((r) => groups[k].has(r.trt));
+      const fi = byTrt("fi", rows);
+      const all = mean(rows.map((r) => r.fi).filter((v) => v !== null && v !== undefined));
+      return `<div class="card"><h3>FI Graph <span class="dim">feed intake per hen per day, g${k !== "" ? ` · ${esc(k)} % protein` : ""}</span></h3>
+        ${bar(trts, trts.map((t) => fi[t]), "g/hen/day", trts.map(colOf))}
+        <details><summary class="small" style="cursor:pointer">Table</summary>${pivot(fi, trts, 2, "g/hen/day", all)}</details></div>`;
+    }).join("") : `<div class="card"><h3>FI Graph</h3><p class="muted">No closed feed checks in this period.</p></div>`;
+
+    // Data Check - Gert's two charts: one bar per pen, labelled with its treatment
+    const fiPens = dc.filter((r) => r.fi !== null && r.fi !== undefined);
+    const bwPens = dc.filter((r) => r.bw_hen !== null && r.bw_hen !== undefined);
+    const dcCharts = `<div class="grid charts">
+      <div class="card"><h3>Ave FI TRT/h/d <span class="dim">Data Check · every pen</span></h3>${fiPens.length ? bar(fiPens.map((r) => r.trt), fiPens.map((r) => r.fi), "g/hen/day", fiPens.map((r) => colOf(r.trt))) : `<p class="muted">No feed checks.</p>`}</div>
+      <div class="card"><h3>Hen BW Ave/TRT <span class="dim">Data Check · every pen</span></h3>${bwPens.length ? bar(bwPens.map((r) => r.trt), bwPens.map((r) => r.bw_hen), "g", bwPens.map((r) => colOf(r.trt))) : `<p class="muted">No body weights.</p>`}</div></div>`;
+    const dcTable = `<details class="card"><summary style="cursor:pointer;font-weight:600">Data Check - table (${dc.length} pens)</summary>
+      <div class="table-wrap" style="max-height:60vh"><table><thead><tr><th>Pen</th><th>TRT</th><th class="num">Block</th><th class="num">Fed g</th><th class="num">Left g</th><th class="num">Days</th><th class="num">FI g/h/d</th><th class="num">BW g/hen</th></tr></thead><tbody>
+      ${dc.map((r) => `<tr><td>${r.pen}</td><td>${esc(r.trt)}</td><td class="num">${r.block ?? ""}</td><td class="num">${fmt(r.fed_g, 0)}</td><td class="num">${fmt(r.left_g, 0)}</td>
+        <td class="num">${r.feed_days ?? ""}</td><td class="num">${fmt(r.fi, 2)}</td><td class="num">${fmt(r.bw_hen, 1)}</td></tr>`).join("")}</tbody></table></div></details>`;
+
+    return `<h2 style="margin-top:1.6rem">Gert's version</h2>
+      <p class="muted small">The graphs and analyses from Gert's file, worked out from the data in the app${a.from ? ` (${esc(a.from)} to ${esc(a.to)})` : ""}.
+        One value per pen: the last closed feed check and the last weighing in the period.</p>
+      <div class="grid charts">${bwCard}${fiCards}</div>${dcCharts}${dcTable}${EG.statsHtml(a)}`;
   };
 
   /** Gert's BW and FI statistics as cards (also used by the demo) */

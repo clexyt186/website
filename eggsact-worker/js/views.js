@@ -312,7 +312,7 @@
       </div><div class="row" style="margin-top:.7rem">
         <button class="btn small" data-range="7">Last 7 days</button><button class="btn small" data-range="28">Last 4 weeks</button>
         <button class="btn small" data-range="all">Whole trial</button></div></div>
-      <div id="s-body"><p class="dim">Loading…</p></div>`;
+      <div id="s-body"><p class="dim">Loading…</p></div><div id="s-gert"></div>`;
     const go = () => {
       sessionStorage.setItem("eg_sum", JSON.stringify({ from: $("#s-from").value, to: $("#s-to").value, trt: $("#s-trt").value }));
       load();
@@ -335,6 +335,18 @@
         EG.flash("Offline - showing the last saved summary.", "warn");
       }
       renderSummary(s);
+      loadGert();
+    }
+    // Gert's graphs + statistics (same period; all pens - his analysis compares treatments)
+    async function loadGert() {
+      const box = $("#s-gert"); if (!box) return;
+      box.innerHTML = `<div class="card"><h2>Gert's version</h2><p class="dim">Working out Gert's graphs and statistics…</p></div>`;
+      const q = `from=${$("#s-from").value}&to=${$("#s-to").value}`;
+      let a;
+      try { a = await EG.api.get("/api/analysis?" + q); await EG.local.setCache("analysis:" + q, a); }
+      catch (e) { a = await EG.local.getCache("analysis:" + q); }
+      if (!$("#s-gert")) return;
+      $("#s-gert").innerHTML = a ? EG.gertHtml(a) : `<div class="card"><h2>Gert's version</h2><p class="muted">Can't work it out right now (offline?).</p></div>`;
     }
     load();
   };

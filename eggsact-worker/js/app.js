@@ -64,8 +64,8 @@
 
   EG.renderNav = () => {
     const nav = $("#nav"), p = EG.state.person;
-    if (!p || !EG.state.config) { nav.classList.add("hidden"); $("#menu-btn").classList.add("hidden"); return; }
-    nav.classList.remove("hidden"); $("#menu-btn").classList.remove("hidden");
+    if (!p || !EG.state.config) { nav.classList.add("hidden"); $("#menu-btn").classList.add("hidden"); $("#shell").classList.add("no-nav"); return; }
+    nav.classList.remove("hidden"); $("#menu-btn").classList.remove("hidden"); $("#shell").classList.remove("no-nav");
     const link = (href, ic, label, extra) => `<a href="${href}" data-href="${href}">${icon(ic)}<span>${esc(label)}</span>${extra || ""}</a>`;
     const devCan = (perm) => { const d = EG.state.device; return d && (d.perms.includes("*") || d.perms.includes(perm)); };
     let h = link("#/home", "home", "Home");

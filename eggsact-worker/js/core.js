@@ -53,11 +53,19 @@
   });
 
   // text size (zoom also works with pinch / Ctrl +)
-  const SIZES = [15, 17, 19, 21, 24, 27];
+  // A-/A+ steps are a factor on a base that suits the screen: phone ~14px, tablet 15px, PC 16px
+  const SIZES = [0.88, 1, 1.12, 1.25, 1.42, 1.6];
+  const baseSize = () => {
+    const short = Math.min(window.innerWidth, window.innerHeight);
+    return short < 480 ? 14.5 : window.innerWidth < 1100 ? 15 : 16;
+  };
   EG.applyTextSize = () => {
     const i = Number(localStorage.getItem("eg_text") ?? 1);
-    document.documentElement.style.fontSize = SIZES[Math.max(0, Math.min(SIZES.length - 1, i))] + "px";
+    const f = SIZES[Math.max(0, Math.min(SIZES.length - 1, Number.isFinite(i) ? i : 1))];
+    document.documentElement.style.fontSize = Math.round(baseSize() * f * 2) / 2 + "px";
   };
+  let _rs;
+  window.addEventListener("resize", () => { clearTimeout(_rs); _rs = setTimeout(EG.applyTextSize, 150); });
   EG.changeTextSize = (d) => {
     const i = Math.max(0, Math.min(SIZES.length - 1, Number(localStorage.getItem("eg_text") ?? 1) + d));
     localStorage.setItem("eg_text", i); EG.applyTextSize();
